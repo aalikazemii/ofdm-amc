@@ -18,6 +18,7 @@ ofdm-amc/
 │   ├── default.json
 │   └── demo.json
 ├── docs/
+│   ├── PHASE1_CLOSEOUT_REPORT.md
 │   ├── PHASE1_DOCUMENTATION.md
 │   ├── PHASE2_PLAN.md
 │   ├── PROJECT_FILES.md
@@ -58,6 +59,7 @@ ofdm-amc/
 - `cmake/RunAndCheck.cmake` — Generic test helper checking exit code and output.
 - `configs/default.json` — Default EPA profile configuration.
 - `configs/demo.json` — Demo EXP profile configuration.
+- `docs/PHASE1_CLOSEOUT_REPORT.md` — Closeout tasks T1–T8 changes, verification results and tag details.
 - `docs/PHASE1_DOCUMENTATION.md` — Consolidated Phase 1 implementation and verification record.
 - `docs/PHASE2_PLAN.md` — Superseded draft Phase 2 implementation plan.
 - `docs/PROJECT_FILES.md` — This one-line-per-file repository inventory.
