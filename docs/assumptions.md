@@ -1,0 +1,78 @@
+# Assumptions and conventions (baseline: Design Freeze, Day 5)
+
+Normative source: OFDM-AMC-SPEC-001. After Day 5, any change requires a row in the
+Change Log below and an entry in the next weekly report.
+
+## Conventions (C1-C10)
+- C1 Zero-based indices. Frame grids are row-major [symbol][fft_bin].
+- C2 Unitary DFT: forward and inverse both scaled by 1/sqrt(N). Parseval holds, and white noise
+  has the same variance in time and frequency.
+- C3 SNR = Es/N0 per data subcarrier; E|X|^2 = 1; sigma^2 = 10^(-SNR_dB/10) per time sample and
+  per subcarrier. Time-domain SNR is (K/N)*Es/N0 because N-K bins are empty.
+- C4 All constellations and the pilot sequence have unit average energy (pilots: |c|^2 = 1 exactly).
+- C5 Complex noise CN(0, s2): real and imaginary parts each N(0, s2/2).
+- C6 Bits MSB-first, one bit per uint8_t.
+- C7 CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection, xorout 0, check 0x29B1).
+- C8 SI units; dB = 10*log10 of power ratios.
+- C9 Rounding half away from zero (std::lround).
+- C10 One RNG stream per (seed, SNR point) via std::seed_seq; never seed + index.
+
+## SNR axis
+- All curves are plotted against Es/N0 per data subcarrier (C3).
+- Eb/N0 = Es/N0 - 10*log10(log2 M) dB, per transmitted bit (CRC and padding bits included).
+- The SNR axis does not include pilot or CP overhead; those appear in goodput and spectral
+  efficiency (eta) only.
+
+## Frame layout (default profile)
+- N = 256, delta f = 15 kHz, F_s = 3.84 MHz, CP = 18 samples (4.69 us), 14 symbols/frame,
+  T_frame = 14 * 274 / 3.84 MHz = 0.99896 ms.
+- K = 200 active subcarriers (l = -100..-1, +1..+100), DC + 55 guard = 56 null bins.
+- Comb pilots every 8th active subcarrier in every symbol: 25 pilots, 175 data subcarriers.
+- Data resource elements per frame: 14 * 175 = 2450.
+- Pilots: PN9 QPSK sequence, identical in every symbol and frame.
+
+## Overhead
+- eta = (175/200) * (256/274) = 0.8175 (pilots 12.5 %, CP 6.57 %).
+- Packets: 1024 payload + 16 CRC = 1040 bits; packets/frame = floor(2450*log2(M)/1040) = 4 / 9 / 14.
+- Peak goodput = packets * 1024 / T_frame = 4.100 / 9.226 / 14.351 Mb/s;
+  peak SE over the occupied 3 MHz (K * delta f) = 1.367 / 3.075 / 4.784 b/s/Hz.
+
+## Channel
+- 3GPP TS 36.104 EPA/EVA/ETU, sample-spaced at F_s: d = lround(tau * F_s), co-located taps merged
+  (linear powers summed), powers normalised to sum 1.
+- Largest delay d_max at 3.84 MHz: EPA 2, EVA 10, ETU 19 samples.
+- CP = 18 covers EPA and EVA. ETU needs N_CP >= 19, so the default profile rejects ETU (rule V10).
+  ETU is not part of the MVP sweeps; if pursued (stretch), it runs from a separate profile with
+  N_CP >= 19, and its eta and peak goodput are reported separately.
+- Inter-frame correlation rho = J0(2 pi f_D T_frame): 0.99975 (5 Hz), 0.95232 (70 Hz),
+  0.29171 (300 Hz).
+- Demo profile uses an exponential PDP (5 taps, decay 1.5 samples).
+
+## Link adaptation defaults (frozen at DP2, implemented in Phase 3)
+- target_per = 0.10 on 1040-bit packets; margin_db = 2.0; hysteresis_db = 1.0;
+  feedback_delay_frames = 1 (the decision made after frame f is applied to frame f + 1).
+
+## Modelling assumptions
+A-01 Perfect time/frequency synchronisation.
+A-02 No RF impairments (no CFO, phase noise, IQ imbalance, PA non-linearity).
+A-03 Block fading within a frame. Consequence: no inter-carrier interference is modelled; Doppler
+     acts only through the inter-frame correlation rho. Estimated ICI for time-varying fading
+     would be about -41 dB at 70 Hz and -29 dB at 300 Hz, below the uncoded error floor of interest.
+A-04 AR(1) evolution between frames, rho = J0(2 pi f_D T_frame).
+A-05 Sample-spaced taps (delays rounded to the sample grid, C9).
+A-06 Each frame is propagated from a zero channel state; the convolution tail is discarded.
+A-07 Equal pilot/data power; one modulation per frame.
+A-08 Uncoded transmission, no HARQ.
+A-09 Error-free decision feedback with a delay of d frames.
+A-10 SISO.
+A-11 Identical pilots in every symbol.
+A-12 Error target PER <= 10 % on 1040-bit packets, evaluated on EPA.
+A-13 Uncoded packets on EVA reach PER <= 10 % only at very high SNR (about 34 dB in the
+     pre-study), so EVA (and ETU, if run) report goodput and an outage region rather than
+     target compliance.
+
+## Change Log
+| Day | Item | Change | Reason | Impact |
+|---|---|---|---|---|
+| 5 | - | Baseline | Design Freeze (DP2) | - |
+| 5 | assumptions.md | Added C1/C4/C8, SNR axis, channel and LA sections, A-13; reworded EVA statement | Phase 1 closeout review | Documentation only; no value or rule changed |
