@@ -1,0 +1,16 @@
+{
+  "profile": "demo",
+  "seed": 7,
+  "ofdm": {
+    "n_fft": 64, "n_active_subcarriers": 52, "n_cp": 16, "n_symbols_per_frame": 14,
+    "pilot_spacing": 4, "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": { "payload_bits_per_packet": 1024, "crc": "crc16_ccitt" },
+  "channel": { "type": "tdl", "pdp": "EXP", "exp_taps": 5, "exp_decay_samples": 1.5,
+               "doppler_hz": 70.0, "rho": -1.0, "allow_isi": false },
+  "receiver": { "estimator": "ls_linear", "equalizer": "zf", "noise_variance": "null_bins", "zf_floor": 1e-12 },
+  "link_adaptation": { "policy": "threshold", "fixed_modulation": 4, "target_per": 0.10,
+                       "margin_db": 2.0, "hysteresis_db": 1.0, "feedback_delay_frames": 1 },
+  "sweep": { "snr_db": [0.0, 30.0, 3.0], "min_packet_errors": 50, "min_frames": 100, "max_frames": 5000 },
+  "output": { "dir": "results/demo" }
+}
