@@ -1,0 +1,12 @@
+profile            default
+N / K / N_CP / D_f 256 / 200 / 18 / 8
+F_s                3.840 MHz   T_s 260.42 ns
+T_u / T_CP / T_sym 66.67 / 4.69 / 71.35 us
+T_frame            0.9990 ms (14 symbols)
+pilots / data / null per symbol  25 / 175 / 56   data RE per frame 2450
+efficiency eta     0.8175
+channel            tdl EPA, L-1 = 2 samples, rho = 0.9523
+mod        bits/frm     pkts      pad      peak Mb/s    peak SE
+QPSK           4900        4      740          4.100      1.367
+16-QAM         9800        9      440          9.226      3.075
+64-QAM        14700       14      140         14.351      4.784

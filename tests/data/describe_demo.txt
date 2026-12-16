@@ -1,0 +1,12 @@
+profile            demo
+N / K / N_CP / D_f 64 / 52 / 16 / 4
+F_s                0.960 MHz   T_s 1041.67 ns
+T_u / T_CP / T_sym 66.67 / 16.67 / 83.33 us
+T_frame            1.1667 ms (14 symbols)
+pilots / data / null per symbol  13 / 39 / 12   data RE per frame 546
+efficiency eta     0.6000
+channel            tdl EXP, L-1 = 4 samples, rho = 0.9353
+mod        bits/frm     pkts      pad      peak Mb/s    peak SE
+QPSK           1092        1       52          0.878      1.125
+16-QAM         2184        2      104          1.755      2.251
+64-QAM         3276        3      156          2.633      3.376
