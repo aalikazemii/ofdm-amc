@@ -1,0 +1,125 @@
+cmake_minimum_required(VERSION 3.25)
+project(ofdm_amc VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(OFDM_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
+option(OFDM_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(OFDM_BUILD_TESTS "Build the unit tests" ON)
+
+if(OFDM_ENABLE_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+endif()
+
+include(cmake/Dependencies.cmake)
+
+# Warnings are applied to project targets only, never to third-party code.
+add_library(ofdm_warnings INTERFACE)
+target_compile_options(ofdm_warnings INTERFACE
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Wconversion
+    -Wsign-conversion
+    -Wshadow
+    -Wnon-virtual-dtor
+)
+if(OFDM_WARNINGS_AS_ERRORS)
+    target_compile_options(ofdm_warnings INTERFACE -Werror)
+endif()
+
+# ---------------------------------------------------------------------------
+# ofdm_core
+# ---------------------------------------------------------------------------
+add_library(ofdm_core STATIC
+    src/core/config.cpp
+    src/core/workspace.cpp
+    src/dsp/pocketfft_engine.cpp
+    src/phy/frame_layout.cpp
+    src/channel/pdp.cpp
+    src/sim/link_simulator.cpp
+)
+target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ofdm_core
+    PUBLIC nlohmann_json::nlohmann_json
+    PRIVATE pocketfft ofdm_warnings
+)
+
+# ---------------------------------------------------------------------------
+# ofdm_sim
+# ---------------------------------------------------------------------------
+add_executable(ofdm_sim src/main.cpp)
+target_link_libraries(ofdm_sim PRIVATE ofdm_core CLI11::CLI11 ofdm_warnings)
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+if(OFDM_BUILD_TESTS)
+    enable_testing()
+
+    add_executable(unit_tests
+        tests/test_fft.cpp
+        tests/test_config.cpp
+        tests/test_rng.cpp
+        tests/test_frame_layout.cpp
+        tests/test_pdp.cpp
+        tests/test_workspace.cpp
+        tests/test_interfaces.cpp
+    )
+    target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
+    target_compile_definitions(unit_tests PRIVATE
+        OFDM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+
+    include(GoogleTest)
+    gtest_discover_tests(unit_tests)
+
+    function(ofdm_cli_test name)
+      cmake_parse_arguments(A "" "EXIT;STDOUT_REGEX;STDERR_REGEX;STDOUT_FILE" "ARGS" ${ARGN})
+      list(JOIN A_ARGS "|" joined)
+      set(defs "-DEXE=$<TARGET_FILE:ofdm_sim>" "-DEXPECT_EXIT=${A_EXIT}" "-DARGS=${joined}"
+               "-DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}")
+      foreach(k STDOUT_REGEX STDERR_REGEX STDOUT_FILE)
+        if(DEFINED A_${k})
+          list(APPEND defs "-D${k}=${A_${k}}")
+        endif()
+      endforeach()
+      add_test(NAME ${name}
+               COMMAND ${CMAKE_COMMAND} ${defs} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunAndCheck.cmake)
+    endfunction()
+
+    ofdm_cli_test(cli_describe_default EXIT 0
+        ARGS --config configs/default.json --describe
+        STDOUT_FILE tests/data/describe_default.txt)
+    ofdm_cli_test(cli_describe_demo EXIT 0
+        ARGS --config configs/demo.json --describe
+        STDOUT_FILE tests/data/describe_demo.txt)
+    ofdm_cli_test(cli_validate_default EXIT 0
+        ARGS --config configs/default.json --validate-only
+        STDOUT_REGEX "^OK: default")
+    ofdm_cli_test(cli_validate_demo EXIT 0
+        ARGS --config configs/demo.json --validate-only
+        STDOUT_REGEX "^OK: demo")
+    ofdm_cli_test(cli_reject_bad_cp EXIT 1
+        ARGS --config tests/data/bad_cp_etu.json --validate-only
+        STDERR_REGEX "configuration error: \\[V10\\]")
+    ofdm_cli_test(cli_reject_unknown_key EXIT 1
+        ARGS --config tests/data/unknown_key.json --validate-only
+        STDERR_REGEX "unknown key 'ofdm\\.n_cp_len'")
+    ofdm_cli_test(cli_reject_not_json EXIT 1
+        ARGS --config tests/data/not_json.json --validate-only
+        STDERR_REGEX "configuration error")
+    ofdm_cli_test(cli_usage_no_args EXIT 2
+        STDERR_REGEX "--config")
+    ofdm_cli_test(cli_usage_missing_file EXIT 2
+        ARGS --config does/not/exist.json)
+    ofdm_cli_test(cli_usage_exclusive EXIT 2
+        ARGS --config configs/default.json --describe --validate-only)
+    ofdm_cli_test(cli_help EXIT 0
+        ARGS --help
+        STDOUT_REGEX "--config")
+endif()
