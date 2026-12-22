@@ -41,6 +41,7 @@ add_library(ofdm_core STATIC
     src/dsp/pocketfft_engine.cpp
     src/phy/frame_layout.cpp
     src/phy/crc16.cpp
+    src/phy/bit_source.cpp
     src/channel/pdp.cpp
     src/sim/link_simulator.cpp
 )
@@ -71,6 +72,7 @@ if(OFDM_BUILD_TESTS)
         tests/test_workspace.cpp
         tests/test_interfaces.cpp
         tests/test_crc16.cpp
+        tests/test_bit_source.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
