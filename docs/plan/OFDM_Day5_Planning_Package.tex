@@ -1,0 +1,626 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------ layout and fonts
+\usepackage[a4paper,margin=2.1cm,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[final]{microtype}
+\usepackage{parskip}
+\setlength{\parskip}{0.45em}
+
+% ------------------------------------------------------------------ maths and symbols
+\usepackage{amsmath,amssymb,bm}
+
+% ------------------------------------------------------------------ tables
+\usepackage{array,booktabs,xltabular,multirow,makecell,threeparttable}
+\usepackage[table]{xcolor}
+\renewcommand{\arraystretch}{1.18}
+
+% ------------------------------------------------------------------ colours
+\definecolor{accent}{RGB}{0,82,147}
+\definecolor{critical}{RGB}{190,50,40}
+\definecolor{bufgray}{RGB}{115,115,115}
+\definecolor{okgreen}{RGB}{46,139,87}
+\definecolor{amber}{RGB}{214,148,0}
+\definecolor{codebg}{RGB}{246,247,249}
+\definecolor{rulegray}{RGB}{200,205,212}
+
+% ------------------------------------------------------------------ graphics
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage{pgfgantt}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pdflscape}
+\usepackage[font=small,labelfont={bf,sf},labelsep=period]{caption}
+
+% ------------------------------------------------------------------ lists, boxes, code
+\usepackage{pifont}
+\usepackage{enumitem}
+\setlist{itemsep=0.15em,topsep=0.25em,parsep=0.1em}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{rulegray}, framerule=0.4pt,
+  breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, xleftmargin=2pt, xrightmargin=2pt, aboveskip=0.6em, belowskip=0.6em,
+  keywordstyle=\color{accent}\bfseries, commentstyle=\color{bufgray}\itshape, stringstyle=\color{critical!80!black}
+}
+\lstdefinelanguage{json}{morestring=[b]", morecomment=[l]{//}, literate={:}{{\textcolor{accent}{:}}}1}
+\lstdefinelanguage{mermaid}{morekeywords={gantt,title,dateFormat,axisFormat,todayMarker,section,flowchart,subgraph,end,milestone,crit,done,active}, sensitive=true}
+
+% ------------------------------------------------------------------ headings
+\usepackage{titlesec}
+\titleformat{\part}[display]{\sffamily\bfseries\color{accent}}{\LARGE Part \thepart}{0.4em}{\Huge}[\vspace{0.3em}{\color{accent}\titlerule[1.2pt]}]
+\titlespacing*{\part}{0pt}{0pt}{1.2em}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
+\titlespacing*{\subsubsection}{0pt}{0.8em}{0.25em}
+\usepackage{needspace}
+
+% ------------------------------------------------------------------ header / footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{bufgray}OFDM Link-Level Simulator with Adaptive Modulation}
+\fancyhead[R]{\sffamily\footnotesize\color{bufgray}OFDM-AMC-PLN-001 \textemdash{} Rev.\ 1.0}
+\fancyfoot[L]{\sffamily\footnotesize\color{bufgray}Day 5 Initial Planning Package}
+\fancyfoot[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+
+% ------------------------------------------------------------------ helpers
+\newcommand{\Nfft}{N_{\mathrm{FFT}}}
+\newcommand{\Ncp}{N_{\mathrm{CP}}}
+\newcommand{\Lch}{L_{\mathrm{ch}}}
+\newcommand{\EsNo}{E_s/N_0}
+\newcommand{\geff}{\gamma_{\mathrm{eff}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\hi}[1]{\textcolor{critical}{\textbf{#1}}}
+\newcommand{\ok}{\textcolor{okgreen}{\ding{51}}}
+\newtcolorbox{keybox}[1][]{colback=accent!4, colframe=accent!60, boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt, fonttitle=\sffamily\bfseries\small, #1}
+\newtcolorbox{notebox}[1][]{colback=amber!7, colframe=amber!70, boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt, fonttitle=\sffamily\bfseries\small, #1}
+\newcommand{\field}[1]{\par\textbf{\sffamily #1:}\ }
+\newcommand{\dpitem}[3]{\item[\textbf{\sffamily #1}] \textbf{#2.} #3}
+
+\usepackage{tocloft}
+\setlength{\cftsecnumwidth}{3.3em}
+\setlength{\cftsubsecindent}{3.3em}\setlength{\cftsubsecnumwidth}{4.0em}
+\renewcommand{\cftsecfont}{\sffamily}\renewcommand{\cftsecpagefont}{\sffamily}
+\setcounter{tocdepth}{2}
+\newcommand{\authorname}{[Ali Kazemi]}
+\newcommand{\supervisor}{[Supervisor name]}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Day 5 Initial Planning Package - OFDM Adaptive Modulation Simulator}, pdfauthor={\authorname}}
+\usepackage{bookmark}
+
+\begin{document}
+% ======================================================================= title page
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.2cm}
+{\sffamily\color{accent}\rule{\linewidth}{1.5pt}\par\vspace{0.8em}
+{\large\bfseries DAY 5 INITIAL PLANNING PACKAGE\par}
+\vspace{1.2em}
+{\fontsize{26}{32}\selectfont\bfseries OFDM-Based Wireless Communication System with Adaptive Modulation\par}
+\vspace{0.8em}
+{\Large Link-level simulator in modern C++ \par}
+\vspace{0.8em}\rule{\linewidth}{1.5pt}\par}
+\vfill
+\begin{tabular}{@{}ll@{}}
+\toprule
+Document ID & OFDM-AMC-PLN-001\\
+Baseline revision & 1.0 (Day 5)\\
+Prepared by & \authorname\\
+Issue date & Day 5 of 30\\
+\bottomrule
+\end{tabular}
+\end{titlepage}
+
+% ======================================================================= front matter
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% -----------------------------------------------------------------------
+\section{Document summary}
+
+This document is the formal Day 5 baseline of the project. It covers 30 days, 5 phases and 33 activities, with 200 person-hours planned: 177\,h of activities and 23\,h of explicit contingency (11.5\,\%).
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Project & OFDM-based wireless communication system with adaptive modulation\\
+Output & Link-level simulator in modern C++ (C++20)\\
+Capacity & $30 \times 6$--$7$\,h $\approx$ 180--210\,h; plan: 200\,h (6.7\,h per day on average, never more than 7\,h)\\
+Contingency & 23\,h explicit (11.5\,\%) + 5\,h droppable stretch (14\,\% recoverable in total)\\
+Baseline version & v1.0 (Git tag \code{v0.1-plan})\\
+Calendar assumption & Day 1 = 2026-12-16, Day 5 = 2026-12-22, Day 30 = 2027-01-16\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Key baseline decisions}
+\begin{itemize}
+\item \textbf{Error-rate target:} PER $\le 10\,\%$ for a packet of 1024 payload bits + CRC-16 (BER $\approx 1\times10^{-4}$ for an uncoded link), evaluated on the EPA channel.
+\item \textbf{Default PHY:} $\Nfft = 256$, $\Delta f = 15$\,kHz, 200 active subcarriers, comb pilots every 8 subcarriers, $\Ncp = 18$ samples, 14 OFDM symbols per frame ($\approx 1$\,ms).
+\item \textbf{Toolchain:} C++20, CMake, GoogleTest, PocketFFT (BSD-3-Clause); Python only for validation and plotting.
+\item \textbf{Decision points:} seven, from DP1 (Design Freeze, Day 5) to DP7 (Code Freeze, Day 27), followed by Final Sign-off on Day 30 (Section~\ref{sec:dp-glance}).
+\end{itemize}
+
+% -----------------------------------------------------------------------
+\section{Project roadmap}
+
+The project runs in five sequential phases, and each phase closes with one or more decision points (Sections~\ref{sec:p1}--\ref{sec:dp-glance}). A phase starts only when the exit criterion of the previous phase is met.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{3.9cm} c >{\raggedright}X l@{}}
+\toprule
+\textbf{Phase} & \textbf{Days} & \textbf{Main output} & \textbf{Decision point}\\
+\midrule
+P1 Planning \& Architecture & 1--5 & Planning package, interfaces, repository ready & DP1 (D5)\\
+P2 Core OFDM \& Channel & 6--12 & Tx $\to$ channel $\to$ Rx with perfect CSI; AWGN match & DP2 (D12)\\
+P3 Estimation/Equalisation \& LA & 13--19 & LS estimation, ZF/MMSE, calibrated AMC & DP3 (D16), DP4 (D19)\\
+P4 Validation, Profiling \& Opt. & 20--25 & Python cross-validation, full campaign, measured optimisation & DP5 (D22), DP6 (D24)\\
+P5 Final Report \& Demo Prep & 26--30 & Report, final repository, presentation and demo & DP7 (D27), M6 (D30)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ------------------------------------------------------------------------------------------
+\section{Phase 1 \textemdash{} Planning, Architecture and Development Environment (Days 1--5)}\label{sec:p1}
+
+\field{Approach} Detailed analysis of the physical-layer (PHY) and software requirements, and definition of the mathematical channel and signal models. Build a traceability matrix. Define the abstract C++ modules and interfaces before writing code.
+
+\field{Objective} Fix the SNR convention, the OFDM parameters, the frame structure, the configuration format and the modular architecture of the project.
+
+\field{Outputs} An initial Git repository with a standard directory structure; \texttt{CMakeLists.txt} and a compilable skeleton project with GoogleTest; and the assumptions document \texttt{docs/assumptions.md}.
+
+\Needspace{6\baselineskip}
+\field{Decision point}
+\begin{description}[leftmargin=1.6cm,labelwidth=1.4cm,labelsep=0.2cm]
+\dpitem{DP1}{Design Freeze (Day 5)}{The software architecture, the module interfaces, the base PHY parameters, the SNR convention and the error-rate target (PER $\le 10\,\%$ on 1040-bit packets) are fixed before core development starts. From this point, any of them can change only through a Change-Log entry in the next weekly report. Milestone M1: planning package submitted, tag \texttt{v0.1-plan}.}
+\end{description}
+
+% ------------------------------------------------------------------------------------------
+\section{Phase 2 \textemdash{} Core OFDM and Channel Engine (Days 6--12)}
+
+\field{Approach} Implement the basic transmitter and receiver chain test-first. The order is bit source and CRC, then the modulators and demodulators, then OFDM Tx/Rx, then the AWGN and TDL Rayleigh channels. The TDL channel uses block fading with inter-frame correlation, an AR(1) process with $\rho = J_0(2\pi f_D T_{\mathrm{frame}})$. Every stage is checked with a noise-free loop-back test and, as soon as it is written, against golden vectors from an independent Python reference implemented from the specification.
+
+\field{Objective} Implement QPSK, 16-QAM and 64-QAM modulators/demodulators with Gray mapping and power normalisation; IFFT/FFT blocks; subcarrier and pilot mapping; cyclic-prefix (CP) insertion and removal; and AWGN and frequency-selective multipath fading channels. The targets are error-free loop-back and a simulated AWGN BER that matches the closed-form result.
+
+\field{Outputs} An operational Tx--channel--Rx core, unit tests for all blocks, a plot showing that the simulated BER-vs-SNR matches the theoretical AWGN formulas, and weekly report \#1.
+
+\Needspace{6\baselineskip}
+\field{Decision point}
+\begin{description}[leftmargin=1.6cm,labelwidth=1.4cm,labelsep=0.2cm]
+\dpitem{DP2}{Core PHY Verification Gate (Day 12)}{Phase 3 starts only if all of the following hold:
+\begin{itemize}
+\item noise-free loop-back gives BER $=0$, both for the ideal channel and for the TDL channel with $N_{\mathrm{CP}} \ge L-1$;
+\item the simulated AWGN BER of QPSK, 16-QAM and 64-QAM is within $\pm 0.2$\,dB of the exact Gray-QAM expressions over BER $\in [10^{-1}, 10^{-5}]$;
+\item the TDL channel has unit average gain, $E|H[k]|^2 = 1 \pm 2\,\%$.
+\end{itemize}
+These are acceptance criteria AC-2, AC-3 and AC-4. If any criterion fails, Phase 3 is blocked, contingency buffer BUF-2 is spent on the fix, and the deviation is reported. Milestone M2: weekly report \#1, tag \texttt{v0.2-core}.}
+\end{description}
+
+% ------------------------------------------------------------------------------------------
+\section{Phase 3 \textemdash{} Estimation, Equalisation and Link Adaptation (Days 13--19)}
+
+\field{Approach} The perfect-CSI path is built first as the reference. Then come pilot-based channel estimation (LS + linear interpolation); ZF and MMSE equalisers that account for the noise variance; the link-adaptation engine; and BER, PER, goodput and spectral-efficiency metrics that include CP and pilot overhead. As in Phase 2, each block is checked against Python golden vectors when it is implemented.
+
+\field{Objective} A measurable and bounded SNR loss from channel estimation, and an AMC scheme that meets the PER target and raises goodput above every fixed modulation.
+
+\field{Outputs} A complete end-to-end simulator able to run fixed and adaptive modulation scenarios; estimation MSE curves; BER for ZF/MMSE with perfect and estimated CSI; the threshold table; and adaptive-vs-fixed goodput curves.
+
+\Needspace{6\baselineskip}
+\field{Decision points}
+\begin{description}[leftmargin=1.6cm,labelwidth=1.4cm,labelsep=0.2cm]
+\dpitem{DP3}{Estimator Lock (Day 16)}{The MVP estimation and interpolation method is locked once the LS MSE follows the noise floor ($-10$\,dB/decade) and the SNR loss against perfect CSI is at most 3.5\,dB at BER $10^{-3}$ (QPSK, EPA), i.e.\ AC-5, AC-6 and AC-7 pass. Otherwise linear interpolation is kept, the pilot spacing is reduced, and advanced interpolation (stretch S2) is cancelled.}
+\dpitem{DP4}{Algorithm Lock (Day 19)}{The switching thresholds, the channel-quality metric (BER-averaging effective SNR) and the adaptation policy (margin and 1-dB hysteresis) are frozen once AMC meets PER $\le 10\,\%$ on EPA with one frame of feedback delay (AC-8). The MVP algorithms are locked: no new feature is added to the core unless the buffer allows it. Algorithmic stretch items get a go/no-go decision, and they go ahead only if more than 50\,\% of the contingency buffer remains. Milestone M3: weekly report \#2, tag \texttt{v0.3-alg}.}
+\end{description}
+
+% ------------------------------------------------------------------------------------------
+\section{Phase 4 \textemdash{} Validation, Profiling and Optimisation (Days 20--25)}
+
+\field{Approach} Statistical cross-validation of the C++ Monte Carlo results against independent Python reference scripts (block-level golden vectors are already checked in Phases 2 and 3), Monte Carlo simulation campaigns, identification of execution bottlenecks with a profiler, and at least one justified, measured and documented optimisation.
+
+\field{Objectives} Every acceptance criterion due in this phase green (AC-9, AC-10, AC-11, and AC-13 if stretch S1 is pursued), all earlier criteria still green, and full reproducibility guaranteed by automated scripts.
+
+\field{Outputs} A cross-validation report, before/after benchmark data, and automated generation of every report figure.
+
+\Needspace{6\baselineskip}
+\field{Decision points}
+\begin{description}[leftmargin=1.6cm,labelwidth=1.4cm,labelsep=0.2cm]
+\dpitem{DP5}{Feature Freeze (Day 22)}{All MVP features are merged and the campaign configurations are committed. From this point only bug fixes, validation and optimisation are allowed. Unmerged features move to the Future Work section of the report.}
+\dpitem{DP6}{Parallelisation Decision (Day 24)}{Monte Carlo parallelisation (stretch S1) is implemented only if profiling shows that the simulation is CPU-bound and the full campaign takes more than 30 minutes. Otherwise S1 is cancelled and the reason is documented in the report.}
+\end{description}
+
+% ------------------------------------------------------------------------------------------
+\section{Phase 5 \textemdash{} Final Report and Demo Preparation (Days 26--30)}
+
+\field{Approach} The technical report is assembled from the notes written at the end of each phase in \texttt{docs/} and from figures that the scripts regenerate automatically, so the report always matches the final code. Its structure follows the assignment exactly. The project-management chapter compares the Day 5 baseline with actual progress: the original Gantt chart against the actual one, planned against actual effort, buffer consumption, and the Change Log. The live demo uses the light configuration profile, with a recorded fallback.
+
+\field{Objectives}
+\begin{itemize}
+\item A complete, clean repository: build instructions, usage examples, licence register, and a green CI on every acceptance criterion.
+\item A technical report with every mandatory chapter.
+\item A 30--45-minute presentation covering motivation, system model, design decisions, results, validation, performance and project management.
+\end{itemize}
+
+\field{Outputs}
+\begin{itemize}
+\item Weekly report \#3 with profiling, optimisation and cross-validation results.
+\item Release candidate: code frozen, all tests green, tag \texttt{v1.0-rc}.
+\item Technical report, presentation slides and demo script.
+\item Final release: tag \texttt{v1.0} and submission of all deliverables.
+\end{itemize}
+
+\Needspace{6\baselineskip}
+\field{Decision points}
+\begin{description}[leftmargin=1.6cm,labelwidth=1.4cm,labelsep=0.2cm]
+\dpitem{DP7}{Code Freeze (Day 27)}{Unit-test coverage and sanitiser checks (AC-1, AC-12) pass, and every earlier criterion is still green in CI. Tag \texttt{v1.0-rc} is created. After this point only defect fixes are allowed, and each one is recorded in the Change Log.}
+\dpitem{M6}{Final Sign-off (Day 30)}{On a clean clone in a fresh environment, the build, the full test suite and \texttt{scripts/run\_all.sh} all run without errors and regenerate every report figure. The report, slides and demo are complete. Tag \texttt{v1.0} is created and all deliverables are submitted.}
+\end{description}
+
+% ------------------------------------------------------------------------------------------
+\Needspace{18\baselineskip}
+\section{Decision points at a glance}\label{sec:dp-glance}
+Dates follow the calendar assumption Day~1 = 2026-12-11.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l c c >{\raggedright}p{3.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{ID} & \textbf{Day} & \textbf{Date} & \textbf{Decision} & \textbf{Pass criterion (summary)}\\
+\midrule
+DP1 / M1 & 5 & 2026-12-15 & Design Freeze & Interfaces, PHY parameters, SNR convention and error target frozen; tag \code{v0.1-plan}\\
+DP2 / M2 & 12 & 2026-12-22 & Core PHY Verification Gate & AC-2, AC-3, AC-4: loop-back BER $=0$; AWGN within $\pm0.2$\,dB of exact theory; tag \code{v0.2-core}\\
+DP3 & 16 & 2026-12-26 & Estimator Lock & AC-5, AC-6, AC-7: LS loss $\le3.5$\,dB vs perfect CSI at BER $10^{-3}$\\
+DP4 / M3 & 19 & 2026-12-29 & Algorithm Lock & AC-8: PER $\le10\,\%$ on EPA; stretch go/no-go; tag \code{v0.3-alg}\\
+DP5 & 22 & 2027-01-01 & Feature Freeze & All MVP features merged; fixes and optimisation only\\
+DP6 & 24 & 2027-01-03 & Parallelisation Decision & AC-11 met; S1 only if CPU-bound and campaign $>30$\,min\\
+M4 & 26 & 2027-01-05 & Weekly report \#3 & Profiling, optimisation and cross-validation reported\\
+DP7 / M5 & 27 & 2027-01-06 & Code Freeze & AC-1, AC-12 pass, all criteria green; tag \code{v1.0-rc}\\
+M6 & 30 & 2027-01-09 & Final Sign-off & Clean-clone build, tests and \code{run\_all}; tag \code{v1.0}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% -----------------------------------------------------------------------
+\section{Work breakdown structure and Gantt chart}
+
+The plan totals 200 hours. That is 177 hours of activities, which include 6\,h of weekly reports and 5\,h of droppable stretch work, plus 23 hours of explicit buffer (11.5\,\%). With the droppable stretch included, the plan can absorb 28\,h of delay (14\,\%). The available capacity is 30 days at 6--7\,h, i.e.\ 180--210\,h; the plan uses 200\,h (6.67\,h per day on average), and hours are allocated within each activity's span so that no day exceeds 7\,h. Dependencies are finish-to-start at hour granularity, so a successor may start on the same day its predecessor finishes.
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3.2pt}
+\begin{xltabular}{\linewidth}{@{}l X c r c c l p{3.1cm}@{}}
+\caption{Work breakdown structure (critical-path activities in red, buffers in grey; effort in person-hours).}\label{tab:a-wbs}\\
+\toprule \textbf{ID} & \textbf{Activity} & \textbf{Ph.} & \textbf{h} & \textbf{Start} & \textbf{End} & \textbf{Depends on} & \textbf{Milestone / review}\\ \midrule\endfirsthead
+\multicolumn{8}{@{}l}{\emph{\small continued from previous page}}\\\toprule \textbf{ID} & \textbf{Activity} & \textbf{Ph.} & \textbf{h} & \textbf{Start} & \textbf{End} & \textbf{Depends on} & \textbf{Milestone / review}\\ \midrule\endhead
+\midrule\multicolumn{8}{r@{}}{\emph{\small continued on next page}}\\\endfoot
+\bottomrule\endlastfoot
+\textcolor{critical}{\textbf{1.1}} & Requirements analysis, scope and traceability matrix & P1 & 5 & 1 & 1 & -- & \\
+\textcolor{critical}{\textbf{1.2}} & Theory review: QAM/Gray, OFDM/CP, TDL, ZF/MMSE, theoretical BER, AMC & P1 & 6 & 1 & 2 & 1.1 & \\
+\textcolor{critical}{\textbf{1.3}} & Architecture, interfaces, SNR convention, configuration schema & P1 & 7 & 2 & 3 & 1.2 & \\
+\textcolor{critical}{\textbf{1.4}} & Toolchain: Git, CMake, GoogleTest, PocketFFT wrapper, CI & P1 & 5 & 3 & 4 & 1.3 & \\
+1.5 & Day-5 planning package (roadmap, WBS, Gantt, risk register) & P1 & 7 & 4 & 5 & 1.3 & \textbf{M1}, DP1 Design Freeze\\
+\addlinespace[2pt]
+2.1 & Bit source (seeded RNG), packetisation, CRC-16 & P2 & 4 & 6 & 6 & 1.4 & \\
+\textcolor{critical}{\textbf{2.2}} & QPSK/16-QAM/64-QAM mapper and demapper, Gray, power normalisation, unit tests & P2 & 7 & 6 & 7 & 1.4 & \\
+\textcolor{critical}{\textbf{2.3}} & OFDM Tx: resource grid, subcarrier mapping, pilots, IFFT, CP & P2 & 7 & 7 & 8 & 2.2 & \\
+\textcolor{critical}{\textbf{2.4}} & OFDM Rx: CP removal, FFT, demapping; loop-back test & P2 & 5 & 8 & 9 & 2.3 & \\
+\textcolor{critical}{\textbf{2.5}} & AWGN channel, $E_s/N_0$ convention, overhead accounting & P2 & 4 & 9 & 9 & 2.4 & \\
+\textcolor{critical}{\textbf{2.6}} & TDL Rayleigh channel: PDP (EPA, EVA, exponential), block fading, inter-frame AR(1) & P2 & 8 & 10 & 11 & 2.5 & \\
+2.7 & Metrics engine (BER, PER, goodput, SE), CSV/JSON output & P2 & 5 & 11 & 12 & 2.1, 2.4 & \\
+2.8 & AWGN BER validation against theory; first runtime measurement & P2 & 4 & 12 & 12 & 2.5, 2.7 & DP2: Core PHY Gate\\
+2.9 & Weekly report \#1, working-plan update & P2 & 2 & 12 & 12 & 2.8 & \textbf{M2}\\
+\textcolor{bufgray}{\textbf{BUF-1}} & \textcolor{bufgray}{Contingency, phase 2 (distributed)} & P2 & 3 & 9 & 12 & -- & \\
+\addlinespace[2pt]
+\textcolor{critical}{\textbf{3.1}} & Perfect-CSI (genie) reference path & P3 & 3 & 13 & 13 & 2.6, 2.8 & \\
+\textcolor{critical}{\textbf{3.2}} & LS pilot estimation, linear frequency interpolation, band-edge extrapolation & P3 & 7 & 13 & 14 & 3.1 & \\
+\textcolor{critical}{\textbf{3.3}} & One-tap ZF and MMSE, MMSE bias removal, noise-variance estimate, edge cases & P3 & 6 & 14 & 15 & 3.2 & \\
+\textcolor{critical}{\textbf{3.4}} & Estimation/equalisation tests: MSE vs SNR, perfect vs estimated CSI & P3 & 5 & 15 & 16 & 3.3 & DP3: estimator lock\\
+\textcolor{critical}{\textbf{3.5}} & Link adaptation: effective-SNR CQI, threshold calibration, hysteresis, feedback delay & P3 & 9 & 16 & 18 & 3.4 & \\
+\textcolor{critical}{\textbf{3.6}} & Adaptive vs fixed modulation runs (goodput, PER, switching rate) & P3 & 5 & 18 & 19 & 3.5 & \\
+3.7 & Weekly report \#2 & P3 & 2 & 19 & 19 & 3.6 & \textbf{M3}, DP4 Algorithm Lock\\
+\textcolor{bufgray}{\textbf{BUF-2}} & \textcolor{bufgray}{Contingency, phase 3 (distributed)} & P3 & 8 & 15 & 19 & -- & \\
+\addlinespace[2pt]
+4.1 & Statistical Python/NumPy cross-validation of Monte Carlo results; cross-validation report & P4 & 6 & 20 & 21 & 3.6 & \\
+\textcolor{critical}{\textbf{4.2}} & Full simulation campaign: configurations, seeds, \texttt{run\_all} & P4 & 7 & 21 & 22 & 3.7 & DP5: Feature Freeze\\
+4.3 & Profiling (\texttt{perf}, callgrind), bottleneck analysis & P4 & 5 & 23 & 23 & 4.2 & \\
+4.4 & Optimisation \#1 with before/after benchmark & P4 & 6 & 23 & 24 & 4.3 & DP6: parallelisation\\
+4.5 & \emph{(Stretch)} Parallel Monte Carlo across SNR points & P4 & 5 & 24 & 25 & 4.4, DP6 & \\
+\textcolor{critical}{\textbf{4.6}} & Plotting scripts; generation of all report figures & P4 & 5 & 25 & 25 & 4.2 & Results freeze\\
+\textcolor{bufgray}{\textbf{BUF-3}} & \textcolor{bufgray}{Contingency, phase 4 (distributed)} & P4 & 7 & 20 & 25 & -- & \\
+\addlinespace[2pt]
+5.0 & Weekly report \#3 & P5 & 2 & 26 & 26 & 4.6 & \textbf{M4}\\
+\textcolor{critical}{\textbf{5.1}} & Technical report (all mandatory chapters, weekly reports in appendix) & P5 & 11 & 26 & 28 & 4.6 & \\
+5.2 & Code clean-up, README, build instructions, examples, tag \texttt{v1.0-rc} & P5 & 5 & 27 & 27 & 4.4, 4.6 & \textbf{M5}, DP7 Code Freeze\\
+\textcolor{critical}{\textbf{5.3}} & Presentation slides (30--45 min) & P5 & 6 & 28 & 29 & 5.1 & \\
+\textcolor{critical}{\textbf{5.4}} & Live-demo preparation and rehearsal; backup recording & P5 & 4 & 29 & 29 & 5.2, 5.3 & \\
+\textcolor{critical}{\textbf{5.5}} & Sign-off on a clean clone, tag \texttt{v1.0}, submission & P5 & 2 & 30 & 30 & 5.1, 5.4 & \textbf{M6} Final\\
+\textcolor{bufgray}{\textbf{BUF-4}} & \textcolor{bufgray}{Contingency, phase 5} & P5 & 5 & 28 & 30 & -- & \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total}} & \textbf{200} & 1 & 30 & \multicolumn{2}{l@{}}{177 h activities + 23 h buffer (11.5\,\%)}\\
+\end{xltabular}\endgroup
+
+\begin{figure}[p]
+\centering
+\begin{ganttchart}[hgrid={*1{draw=black!6}},
+  vgrid={*6{draw=black!8}, *1{draw=black!25}},
+  x unit=0.375cm,
+  y unit title=0.42cm,
+  y unit chart=0.40cm,
+  title/.style={fill=accent!12, draw=accent!35},
+  title label font=\scriptsize\sffamily\bfseries,
+  bar/.style={fill=accent!65, draw=accent!90!black, line width=.3pt},
+  bar height=.56,
+  bar top shift=.22,
+  bar label font=\scriptsize\sffamily,
+  group/.style={fill=black!70, draw=black!70},
+  group label font=\scriptsize\sffamily\bfseries,
+  group top shift=.4,
+  group height=.22,
+  group peaks height=.14,
+  group peaks width=.18,
+  milestone/.style={fill=critical, draw=critical!70!black, line width=.3pt},
+  milestone label font=\scriptsize\sffamily\itshape,
+  milestone height=.6,
+  milestone top shift=.2,
+  inline=false,
+  today=5,
+  today offset=1,
+  today rule/.style={draw=critical, dashed, line width=.7pt},
+  today label={\scriptsize\sffamily\bfseries Baseline (Day 5)},
+  today label font=\scriptsize\color{critical}]{1}{30}
+\gantttitle{Week 1}{7} \gantttitle{Week 2}{7} \gantttitle{Week 3}{7} \gantttitle{Week 4}{7} \gantttitle{W5}{2} \\
+\gantttitlelist{1,...,30}{1} \\
+\ganttgroup{P1 Planning and architecture}{1}{5} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{1.1 Requirements and traceability (5h)}{1}{1} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{1.2 Theory review (6h)}{1}{2} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{1.3 Architecture and interfaces (7h)}{2}{3} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{1.4 Toolchain setup (5h)}{3}{4} \\
+\ganttbar[]{1.5 Planning package (7h)}{4}{5} \\
+\ganttmilestone{M1 Day-5 package, Design Freeze}{5} \\
+\ganttgroup{P2 Core OFDM and channel}{6}{12} \\
+\ganttbar[]{2.1 Bit source and CRC (4h)}{6}{6} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{2.2 QAM mapper and demapper (7h)}{6}{7} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{2.3 OFDM transmitter (7h)}{7}{8} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{2.4 OFDM receiver and loop-back (5h)}{8}{9} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{2.5 AWGN channel (4h)}{9}{9} \\
+\ganttbar[bar/.append style={fill=bufgray!25, draw=bufgray, pattern=north east lines, pattern color=bufgray!80}]{BUF-1 contingency (3h)}{9}{12} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{2.6 TDL fading channel (8h)}{10}{11} \\
+\ganttbar[]{2.7 Metrics engine (5h)}{11}{12} \\
+\ganttbar[]{2.8 AWGN validation (4h)}{12}{12} \\
+\ganttbar[]{2.9 Weekly report 1 (2h)}{12}{12} \\
+\ganttmilestone{M2 Report 1, Core PHY Gate}{12} \\
+\ganttgroup{P3 Estimation, equalisation, AMC}{13}{19} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{3.1 Perfect-CSI baseline (3h)}{13}{13} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{3.2 LS pilot estimation (7h)}{13}{14} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{3.3 ZF and MMSE equalisers (6h)}{14}{15} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{3.4 Estimation tests (5h)}{15}{16} \\
+\ganttbar[bar/.append style={fill=bufgray!25, draw=bufgray, pattern=north east lines, pattern color=bufgray!80}]{BUF-2 contingency (8h)}{15}{19} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{3.5 Link adaptation (9h)}{16}{18} \\
+\ganttmilestone{DP3 Estimator lock}{16} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{3.6 Adaptive vs fixed runs (5h)}{18}{19} \\
+\ganttbar[]{3.7 Weekly report 2 (2h)}{19}{19} \\
+\ganttmilestone{M3 Report 2, Algorithm Lock}{19} \\
+\ganttgroup{P4 Validation and optimisation}{20}{25} \\
+\ganttbar[]{4.1 Python cross-validation (6h)}{20}{21} \\
+\ganttbar[bar/.append style={fill=bufgray!25, draw=bufgray, pattern=north east lines, pattern color=bufgray!80}]{BUF-3 contingency (7h)}{20}{25} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{4.2 Simulation campaign (7h)}{21}{22} \\
+\ganttmilestone{DP5 Feature Freeze}{22} \\
+\ganttbar[]{4.3 Profiling (5h)}{23}{23} \\
+\ganttbar[]{4.4 Optimisation and benchmark (6h)}{23}{24} \\
+\ganttbar[bar/.append style={fill=white, draw=accent, dashed}]{4.5 Parallel Monte Carlo (stretch) (5h)}{24}{25} \\
+\ganttmilestone{DP6 Parallelisation decision}{24} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{4.6 Plotting and figures (5h)}{25}{25} \\
+\ganttgroup{P5 Report and demo}{26}{30} \\
+\ganttbar[]{5.0 Weekly report 3 (2h)}{26}{26} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{5.1 Technical report (11h)}{26}{28} \\
+\ganttmilestone{M4 Weekly report 3}{26} \\
+\ganttbar[]{5.2 Code clean-up, v1.0-rc (5h)}{27}{27} \\
+\ganttmilestone{M5 Code Freeze}{27} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{5.3 Presentation slides (6h)}{28}{29} \\
+\ganttbar[bar/.append style={fill=bufgray!25, draw=bufgray, pattern=north east lines, pattern color=bufgray!80}]{BUF-4 contingency (5h)}{28}{30} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{5.4 Demo rehearsal (4h)}{29}{29} \\
+\ganttbar[bar/.append style={fill=critical!70, draw=critical!80!black}]{5.5 Sign-off and submission (2h)}{30}{30} \\
+\ganttmilestone{M6 Final deliverables}{30}
+\end{ganttchart}
+\caption{Baseline schedule (rendered from Table~\ref{tab:a-wbs}). Red: critical path; hatched: contingency; dashed outline: stretch; diamonds: milestones and decision points; dashed line: baseline date (end of Day 5).}
+\label{fig:a-gantt}
+\end{figure}
+
+
+% -----------------------------------------------------------------------
+\section{Preliminary system architecture and technical design}
+
+The simulator is a C++20 library, \code{ofdm\_core}, made of independent modules behind abstract interfaces and driven by a CLI, \code{ofdm\_sim}, from a configuration file. Each processing block (FFT, channel, estimator, equaliser, policy) can be swapped through configuration and is tested on its own.
+
+\subsection{Modules and key classes}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module} & \textbf{Responsibility} & \textbf{Key classes / interfaces}\\
+\midrule
+\code{core} & Base types, configuration, deterministic RNG, error handling & \code{cf64}, \code{SimConfig}, \code{Rng} (\code{std::mt19937\_64}), \code{Workspace}\\
+\code{dsp} & FFT behind an interface with plan reuse & \code{IFftEngine} $\to$ \code{PocketFftEngine}\\
+\code{phy} & Bits, CRC, modulation, resource grid, OFDM & \code{BitSource}, \code{Crc16}, \code{IModulator} $\to$ \code{QamModulator}, \code{FrameLayout}, \code{ResourceGrid}, \code{PilotPattern}, \code{OfdmModulator}, \code{OfdmDemodulator}\\
+\code{channel} & Channel models and their time variation & \code{IChannel} $\to$ \code{AwgnChannel}, \code{TdlChannel} (\code{PowerDelayProfile}, \code{TimeVariationModel})\\
+\code{rx} & Channel estimation, equalisation, noise variance & \code{PerfectCsiEstimator}, \code{LsPilotEstimator} (+ \code{IInterpolator}), \code{ZfEqualizer}, \code{MmseEqualizer}, \code{NoiseVarianceEstimator}\\
+\code{link} & Channel quality, policy, feedback & \code{CqiEstimator}, \code{FixedPolicy}, \code{ThresholdPolicy}, \code{FeedbackChannel}\\
+\code{sim} & Orchestration, Monte Carlo, metrics, output & \code{LinkSimulator}, \code{MonteCarloRunner}, \code{MetricsCollector}, \code{ResultWriter}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The interface signatures (\code{IFftEngine}, \code{IModulator}, \code{IChannel}, \code{IChannelEstimator}, \code{IEqualizer}, \code{ILinkAdaptationPolicy}) are frozen in \code{include/ofdm/} as of DP1, and the equations each implementation must satisfy are defined, with traceable tags, in the system-model specification OFDM-AMC-SPEC-001. Only \code{IFftEngine} is implemented in Phase 1; the others are implemented in Phases 2 and 3.
+
+\subsection{Data flow}
+Bits are generated and packetised with CRC-16, then Gray-mapped at unit energy using the modulation chosen by the feedback path. They are placed on the resource grid with pilots, transformed by a unitary IFFT and extended with the CP. The TDL channel and AWGN are applied. At the receiver the CP is removed, the FFT applied, and the channel estimated (perfect or LS) together with the noise variance from the null bins. The symbols are then equalised (ZF or MMSE) and hard-demapped. Bit and packet errors are counted. The CQI estimator forms an effective SNR, and the threshold policy picks the modulation for frame $n+d$. The metrics collector accumulates BER, PER, goodput and SE, including pilot, CP and padding overhead.
+
+\subsection{Resource management and C++ design principles}
+{\sloppy
+\begin{itemize}
+\item RAII everywhere: every stage is owned through \code{std::unique\_ptr} and created with \code{std::make\_unique}; there is no raw \code{new}/\code{delete}. The FFT engine owns its parameters (size, strides, $1/\sqrt{N}$ scale); PocketFFT caches its plans internally.
+\item No allocation in the hot loop: all per-frame buffers are allocated once in a \code{Workspace}, sized from the \code{FrameLayout}, and passed between stages as non-owning \code{std::span} views.
+\item Determinism: one independent RNG stream per (base seed, SNR-point index), seeded through \code{std::seed\_seq} (never \code{base\_seed + point\_index}, which collides). Streams depend on the SNR point, not on the thread, so results are bit-exact and reproducible in serial and parallel runs.
+\item Const-correctness and an immutable configuration: the configuration is shared as \code{std::shared\_ptr<const SimConfig>}; all validation rules (V1--V14) run at start-up, and an invalid configuration stops the program with an explicit \code{[Vn]} error, never inside the simulation loop.
+\item Dependency injection: \code{LinkSimulator} depends only on the frozen interfaces; the concrete implementations are injected through \code{Stages} and built from the configuration by a factory (Phase 2).
+\end{itemize}\par}
+
+\subsection{Key physical-layer assumptions}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{2.9cm} >{\raggedright}p{3.4cm} >{\raggedright}p{2.4cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Default} & \textbf{Range} & \textbf{Rationale}\\
+\midrule
+$\Nfft$ & 256 & 64--2048 & Fidelity vs run time\\
+$\Delta f$ & 15\,kHz & free & LTE/NR numerology 0\\
+$F_s$ & 3.84\,MHz & $\Nfft\Delta f$ & --\\
+Active subcarriers $K$ & 200 & $K \le \Nfft-2$, even & 56 null bins (DC + 55 guard) for noise estimation\\
+Pilots & Comb, every 8th, every symbol (25) & $D_f \in \{4,6,8,12\}$ & Frequency sampling: $D_f \le \Nfft/\Lch$ ($\le 23$ for EVA)\\
+Data subcarriers & 175 per symbol & -- & --\\
+CP & 18 samples (4.69\,\textmu s) & $\ge \Lch-1$ & Covers EPA (2) and EVA (10 samples); ETU (19) needs a longer CP\\
+Frame & 14 symbols, $\approx 0.999$\,ms & free & LTE-like subframe; one modulation decision per frame\\
+Packet & 1024 bits + CRC-16 & multiple of 8 & Unit of PER and goodput; remainder of frame padded\\
+Overhead & pilots 12.5\,\%, CP 6.6\,\% & -- & $\eta = (175/200)(256/274) = 0.8175$\\
+Modulation & QPSK, 16-QAM, 64-QAM, Gray & -- & Assignment requirement\\
+Coding & none (uncoded) & -- & Focus on OFDM and AMC\\
+SNR & $\EsNo$ per data subcarrier & $-5$ to 35\,dB & One convention for every curve\\
+Synchronisation & ideal & -- & Out of scope\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\field{Key channel, equalisation and feedback assumptions} (frozen at DP1; models and derivations in OFDM-AMC-SPEC-001)
+\begin{itemize}
+\item \textbf{Noise:} circularly-symmetric complex AWGN; SNR $=\EsNo$ per data subcarrier.
+\item \textbf{Fading:} sample-spaced TDL with independent Rayleigh taps (EPA, EVA; exponential profile for the demo), block fading within a frame, AR(1) evolution between frames with $\rho = J_0(2\pi f_D T_{\mathrm{frame}})$.
+\item \textbf{Receiver:} perfect CSI as reference, pilot-based LS otherwise; noise variance from the genie or from the null bins; one-tap ZF and MMSE equalisers.
+\item \textbf{Feedback:} error-free, unquantised modulation decision applied after $d$ frames ($d=1$ by default); QPSK until the first report; one modulation per frame, equal power, no HARQ.
+\end{itemize}
+
+\subsection{Error-rate target and threshold strategy}
+The proposed target is PER $\le 10\,\%$ for $L = 1040$-bit packets, which corresponds to BER $\approx 1.0\times10^{-4}$. PER $\le 1\,\%$ is reported as a sensitivity case. The rationale is threefold:
+\begin{itemize}
+\item It matches the 3GPP CQI definition, which allows a transport-block error probability of at most 0.1.
+\item It bounds goodput loss to about 10\,\%.
+\item It is tractable in Monte Carlo: about 1000 packets per point (about 100 packet errors at PER $=10\,\%$) give a relative standard error of about $\pm10\,\%$.
+\end{itemize}
+The channel-quality metric is a BER-averaging effective SNR,
+\[
+\geff = f_m^{-1}\Big(\frac{1}{|\mathcal D|}\sum_{k\in\mathcal D} f_m(\gamma_k)\Big),
+\qquad
+f_m(\gamma) \approx \frac{4}{\log_2 M}\Big(1-\frac{1}{\sqrt M}\Big)\,Q\Big(\sqrt{\frac{3\gamma}{M-1}}\Big),
+\]
+where $f_m$ is the AWGN bit-error rate of Gray-mapped square $M$-QAM at $\gamma=\EsNo$ (exact for QPSK, where it reduces to $Q(\sqrt{\gamma})$), $\gamma_k$ is the post-equalisation SNR of data subcarrier $k$, and $Q(x)=\tfrac12\operatorname{erfc}(x/\sqrt2)$. The thresholds in the table below are computed with the exact Gray-QAM expression; at BER $\approx10^{-4}$ the approximation agrees with it to within 0.01\,dB.
+
+\begin{center}\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+\textbf{Mod.} & \textbf{bit/sym} & \textbf{PER 10\,\% (dB)} & \textbf{PER 1\,\% (dB)} & \textbf{Packets/frame} & \textbf{Peak goodput} & \textbf{Peak SE}\\
+\midrule
+QPSK & 2 & 11.4 & 12.6 & 4 & 4.10\,Mb/s & 1.37\\
+16-QAM & 4 & 18.2 & 19.5 & 9 & 9.23\,Mb/s & 3.08\\
+64-QAM & 6 & 24.3 & 25.6 & 14 & 14.35\,Mb/s & 4.78\\
+\bottomrule
+\end{tabular}
+\end{center}
+Peak values at PER $=0$; SE in b/s/Hz over the 3\,MHz occupied band.
+
+\paragraph{Threshold strategy.} Each frame, the receiver must answer one question: \emph{which modulation can the next frame use without breaking the PER target?} The rule is built in seven steps.
+
+\begin{enumerate}
+\item \textbf{Start from theory.} For each modulation, the table above gives the SNR at which an ideal AWGN link just meets the target: 11.4\,dB for QPSK, 18.2\,dB for 16-QAM and 24.3\,dB for 64-QAM. These values, $\gamma^{\mathrm{th}}_m$, are the starting thresholds. They are optimistic, because a real receiver estimates the channel with noise and uses feedback that is one frame old.
+\item \textbf{Add a safety margin.} To cover these real-world losses, a margin $\Delta_m$ is added to each threshold; about 2\,dB is expected. Its final value is measured, not guessed: the simulator runs EPA with estimated channel knowledge, plots PER against $\geff$, and sets $\Delta_m$ to the smallest margin that keeps PER $\le 10\,\%$. On channels with strong frequency selectivity, such as EVA, an uncoded link cannot reach the target at practical SNRs; those runs report the SNR range where the target is missed (the outage region) instead of a margin.
+\item \textbf{Pick the fastest safe modulation.} After each frame, the receiver computes $\geff$ for every modulation and chooses the highest-order one whose threshold is met: $\geff \ge \gamma^{\mathrm{th}}_m + \Delta_m$. Higher order means more bits per symbol, so this choice maximises goodput while respecting the target.
+\item \textbf{Avoid rapid back-and-forth switching (1\,dB hysteresis).} If $\geff$ hovers near a threshold, the choice could flip every frame. To prevent this, moving \emph{up} to a higher modulation requires exceeding its threshold by an extra 1\,dB, while moving \emph{down} happens as soon as the current modulation falls below its own threshold. Moving down quickly protects the PER; moving up cautiously avoids oscillation.
+\item \textbf{Account for fast channel change.} The decision is applied one frame later, and by then the channel has changed. At low Doppler ($\rho \approx 1$) the change is negligible. At high Doppler ($\rho$ well below 1) the channel may be much worse when the decision is used. If the measured PER exceeds the target at a given Doppler, an extra back-off is added to the margin for that $\rho$, and the PER is measured again.
+\item \textbf{Handle very poor channels.} If even QPSK does not meet its threshold, the link keeps transmitting QPSK, the most robust option available. Frames in this condition are counted as the outage region and reported separately; there is no lower-rate mode to fall back to.
+\item \textbf{Prove that adaptation helps.} The adaptive scheme is compared against three reference strategies:
+  \begin{itemize}
+  \item each \emph{fixed} modulation (QPSK, 16-QAM, 64-QAM) used for every frame;
+  \item thresholds applied to the plain \emph{mean SNR} instead of $\geff$, which shows the value of the effective-SNR metric;
+  \item a \emph{genie} with perfect channel knowledge and no feedback delay, which gives the best goodput any threshold policy could reach.
+  \end{itemize}
+Adaptation is successful if it beats every fixed modulation in goodput, keeps PER $\le 10\,\%$, and comes close to the genie.
+\end{enumerate}
+
+\subsection{Test and acceptance criteria}
+\begin{center}\scriptsize
+\begin{tabularx}{\linewidth}{@{}l l X c@{}}
+\toprule
+\textbf{ID} & \textbf{Area} & \textbf{Acceptance criterion} & \textbf{Day}\\
+\midrule
+AC-1 & Unit tests & 100\,\% pass; line coverage $\ge 80\,\%$ in \code{phy}, \code{rx}, \code{link} & 27\\
+AC-2 & Modulation & $E|s|^2=1$ within $10^{-12}$; Gray neighbours differ by one bit; noise-free round trip of $10^6$ bits error-free & 7\\
+AC-3 & OFDM & IFFT$\to$FFT error $<10^{-12}$; loop-back BER = 0 (ideal and TDL with CP $\ge$ channel length); CP too short produces an error floor & 9/13\\
+AC-4 & AWGN & Within $\pm0.2$\,dB of the exact Gray-QAM expressions for BER from $10^{-1}$ to $10^{-5}$, all three modulations & 12\\
+AC-5 & Fading & QPSK BER within $\pm10\,\%$ of Rayleigh closed form over 0--30\,dB; $E|H|^2 = 1\pm2\,\%$; inter-frame correlation within 0.02 of $J_0$ & 16\\
+AC-6 & Estimation & LS MSE slope $-10$\,dB/decade ($\pm1$\,dB); SNR loss vs perfect CSI $\le 3.5$\,dB at BER $10^{-3}$ (QPSK, EPA) & 16\\
+AC-7 & Equalisation & Unbiased MMSE decisions bit-exact with ZF on $10^5$ subcarriers; no NaN/Inf at $|H|=10^{-8}$; biased-MMSE penalty documented & 16\\
+AC-8 & Link adaptation & On EPA ($f_D\le70$\,Hz, $d=1$): long-term PER $\le 10\,\%$ (CI upper bound $\le 12\,\%$); goodput $\ge 95\,\%$ of best fixed modulation; hysteresis cuts switching $\ge 30\,\%$ & 19\\
+AC-9 & Cross-validation & Block golden vectors reproduced as each block is implemented (relative error $<10^{-9}$); Python AWGN BER within C++ CI & 7--21\\
+AC-10 & Reproducibility & Same seed $\Rightarrow$ byte-identical CSV; \code{run\_all.sh} regenerates all figures & 25\\
+AC-11 & Performance & $\ge2\times$ in targeted hotspot and $\ge20\,\%$ end-to-end, bit-exact output & 24\\
+AC-12 & Memory safety & ASan/UBSan clean; Valgrind memcheck shows no leaks & 27\\
+AC-13 & Parallel (stretch) & Speed-up $\ge 0.7\times$ cores; identical to serial output & 25\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Toolchain}
+C++20 (GCC $\ge$ 12 / Clang $\ge$ 15; verified with GCC 13.3 and Clang 18.1); CMake $\ge$ 3.25 with Ninja and presets; dependencies fetched with FetchContent and pinned by version and SHA256: GoogleTest (BSD-3), PocketFFT (BSD-3), nlohmann/json (MIT), CLI11 (BSD-3); Google Benchmark (Apache-2.0, Phase 4); \code{perf}/FlameGraph and Valgrind; clang-format/clang-tidy/sanitisers (ASan, UBSan)/gcovr; Python $\ge$ 3.11 with NumPy, SciPy, Matplotlib, pandas and pytest for independent validation and plotting; GitHub Actions CI (GCC and Clang release, GCC sanitiser build). Git workflow: trunk-based development with short-lived branches, Conventional Commits, at least one meaningful commit per working day, and a tag at each milestone.
+
+% -----------------------------------------------------------------------
+\section{Risk register and scope prioritisation}
+
+Likelihood (L) and impact (I) are scored from 1 to 3; score = L $\times$ I.
+\begin{center}\scriptsize
+\begin{xltabular}{\linewidth}{@{}l l X c c c X@{}}
+\toprule
+\textbf{ID} & \textbf{Type} & \textbf{Risk} & \textbf{L} & \textbf{I} & \textbf{S} & \textbf{Mitigation / trigger}\\
+\midrule
+R3 & Tech. & SNR / normalisation convention mismatch & 3 & 3 & 9 & Documented convention, power unit tests, AWGN gate Day 12; $>0.5$\,dB $\Rightarrow$ stop P3, use BUF-2\\
+R4 & Tech. & Threshold instability, stale CSI, PER violation & 3 & 3 & 9 & Effective SNR, calibrated thresholds, 1-dB hysteresis, margin; PER $>12\,\%$ on Day 18 $\Rightarrow$ larger margin\\
+R11 & Sched. & Long solo debugging & 3 & 2 & 6 & TDD, 2-h time-box, \code{git bisect}; $>4$\,h on one bug $\Rightarrow$ simplify\\
+R1 & Tech. & Pilot estimation aliasing / edge errors & 2 & 3 & 6 & Nyquist pilot spacing, edge pilots, perfect-CSI comparison; error floor $\Rightarrow D_f \to 6$ or 4\\
+R10 & Sched. & Scope creep & 2 & 3 & 6 & Explicit MVP/stretch list, Feature Freeze Day 22\\
+R5 & Tech. & Long Monte Carlo at low PER/BER & 2 & 2 & 4 & Error-count stopping, release builds; $>30$\,min $\Rightarrow$ S1\\
+R2 & Tech. & ZF/MMSE edge cases & 2 & 2 & 4 & $\varepsilon$ floor, MMSE de-biasing, null-bin noise estimate\\
+R6 & Tech. & C++ bottlenecks & 2 & 2 & 4 & Workspace, plan reuse, early profiling\\
+R12 & Sched. & Report/presentation under-estimated & 2 & 2 & 4 & Phase notes, scripted figures, BUF-4\\
+R8 & Tech. & Channel-model errors & 2 & 2 & 4 & PDP normalisation and correlation tests\\
+R13 & Sched. & Illness / unavailability & 1 & 3 & 3 & Buffer, daily push; $>2$ days lost $\Rightarrow$ notify supervisor\\
+R15 & Sched. & Live-demo failure & 1 & 3 & 3 & Demo configuration $<30$\,s, backup video\\
+R7 & Tech. & FFT library integration / licence & 1 & 2 & 2 & PocketFFT behind \code{IFftEngine}, verified and licence recorded in Phase 1\\
+R9 & Tech. & Python cross-validation divergence & 2 & 1 & 2 & Block golden vectors from Phase 2 on; statistical comparison for Monte Carlo\\
+R14 & Sched. & Toolchain / environment problems & 1 & 2 & 2 & Early set-up, pinned versions, CI\\
+\bottomrule
+\end{xltabular}
+\end{center}
+
+\textbf{MVP.} Eleven items, one per assignment requirement:
+\begin{itemize}
+\item Gray-mapped, normalised QPSK, 16-QAM and 64-QAM;
+\item a configurable OFDM Tx/Rx;
+\item AWGN and TDL channels with inter-frame variation;
+\item perfect CSI and LS estimation;
+\item ZF and MMSE equalisers;
+\item threshold AMC with hysteresis and delay;
+\item BER, PER, goodput and SE with overhead;
+\item validation;
+\item profiling plus one optimisation;
+\item Git and reproducibility;
+\item report, presentation, demo and weekly reports.
+\end{itemize}
+\textbf{Stretch} (in priority order): S1 parallel Monte Carlo, S2 advanced interpolation (DFT/LMMSE, 2-D), S3 LLR demapping, S4 OLLA/EESM, S5 intra-frame variation and ICI, S6 per-subband AMC or power loading. \textbf{Out of scope:} channel coding, MIMO, synchronisation, PAPR/RF non-linearity, full standards compliance, real-time operation.
+
+\textbf{Prioritisation rationale.} Each item is traced to the assignment. The plan settles the risky foundations first and treats extras as gated: stretch work starts only at DP4 or DP6 when more than 50\,\% of the buffer remains, nothing new is added after Feature Freeze, and parallelisation goes ahead only if profiling justifies it. The 23\,h buffer plus the droppable S1 (5\,h) can absorb two high-scoring risks.
+\end{document}
