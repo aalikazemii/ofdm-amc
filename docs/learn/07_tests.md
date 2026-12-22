@@ -266,6 +266,26 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | 20 | `BitSource.WrongSizesThrow` | `test_bit_source.cpp` | unequal sent/received sizes and non-positive payload lengths throw `std::invalid_argument` | API precondition | exception type only |
 | 21 | `BitSource.GoldenData` | `test_bit_source.cpp` | every `crc`, `packets`, `frames` and `counts` entry in `tests/golden/crc.json` | `[CRC-1]`, `[PKT-1]`, `[PKT-2]`, `[MET-1]`, C7, C10 | exact values; independent Python reference |
 
+### `tests/test_qam.cpp` — 15 tests (activity 2.2)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `QamModulator.Properties` | `modulation()` and `bitsPerSymbol()` for QPSK, 16-QAM and 64-QAM | `[MAP-1]` | exact |
+| `QamModulator.UnitAverageEnergy` | average of `|s|^2` over all `M` constellation points is 1 | C4 | `1e-12` absolute |
+| `QamModulator.LevelTable` | every level in Section 3.1 on the real and imaginary axes | `[MAP-1]` | `1e-15` absolute |
+| `QamModulator.Examples` | the three worked examples `01`, `1011`, `101100` | `[MAP-1]` | `1e-12` absolute |
+| `QamModulator.GrayNeighbours` | nearest pairs of constellation points differ in exactly one bit | `[MAP-1]` | distance equality within `1e-12` relative |
+| `QamModulator.AllPointsRoundTrip` | mapping then hard demapping returns the original bits for all `M` points | `[MAP-1]`, `[MAP-2]` | exact bits |
+| `QamModulator.MillionBitsWithoutNoise` | 1,200,000 random bits map and demap with zero mismatches | `[MAP-1]`, `[MAP-2]` | exact bits |
+| `QamModulator.DecisionIsNearestPoint` | 100,000 noisy symbols match an exhaustive search over all `M` points | `[MAP-2]` | exact bit match |
+| `QamModulator.FarOutside` | `±1e6`, `±1e300` and `±inf` select the outer level on each axis | `[MAP-2]` | exact bits |
+| `QamModulator.ZeroGivesPositiveLevel` | symbol `0` selects the positive level `+1` on both axes | `[MAP-2]` | exact bits and `1e-15` level |
+| `QamModulator.NotANumber` | NaN on either or both axes gives the lowest level without UB | `[MAP-2]` | exact bits |
+| `QamModulator.WrongSizesThrow` | one bit too many or too few throws `std::invalid_argument` in `map` and `demapHard` | API precondition | exception type only |
+| `QamModulator.EmptyInput` | zero bits and zero symbols are accepted | API precondition | no exception |
+| `QamModulator.InvalidModulationThrows` | invalid modulation values (`0, 1, 2, 3, 8, 32`) throw `std::invalid_argument` | API precondition | exception type only |
+| `QamModulator.GoldenData` | all `constellations`, `frames` and `decisions` entries of `tests/golden/qam.json` | `[MAP-1]`, `[MAP-2]`, C4, C6 | symbols within `1e-9` relative; bits exact |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
