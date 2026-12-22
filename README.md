@@ -6,8 +6,7 @@ command-line front end.
 
 **Status: Phase 1 is complete; the simulation itself follows in Phase 2.** The frozen
 interfaces, the unitary PocketFFT engine, the deterministic RNG, configuration loading/validation,
-the frame layout with
-PN9 pilots, the 3GPP power-delay profiles, the workspace and the `LinkSimulator`
+the frame layout with PN9 pilots, the 3GPP power-delay profiles, the workspace and the `LinkSimulator`
 dependency-injection constructor are implemented. QAM mapping, OFDM modulation, channel
 convolution, estimation, equalisation, CQI and the adaptation policy are declared but implemented
 in later phases; `LinkSimulator::runPoint` is declared only.
@@ -58,13 +57,21 @@ Exit codes: `0` success, `1` configuration error (message starts with the rule I
 | `src/` | Phase 1 implementations and the CLI |
 | `configs/` | `default.json` and `demo.json` profiles |
 | `tests/` | GoogleTest unit tests, CLI tests, golden output and negative fixtures |
+| `docs/README.md` | Documentation index |
 | `docs/assumptions.md` | Normative assumptions and conventions |
+| `docs/spec/` | Implementation specification Rev. 1.3 (`.tex`, `.pdf`) |
+| `docs/reports/` | Phase 1 completion report Rev. 2.0 (`.tex`, `.pdf`) |
+| `docs/archive/` | Superseded Phase 1 completion report |
+| `docs/plan/` | Planning package Rev. 1.0, implementation brief and Git finalization instructions |
 | `docs/PHASE1_DOCUMENTATION.md` | Consolidated Phase 1 implementation and verification record |
 | `docs/PROJECT_FILES.md` | One-line-per-file repository inventory |
 | `docs/PHASE2_PLAN.md` | Superseded draft plan for the next phase |
 | `cmake/Dependencies.cmake` | Pinned FetchContent dependencies with SHA256 hashes |
 | `cmake/RunAndCheck.cmake` | Generic CLI test checker (exit code and output) |
 | `scripts/check_all.sh` | Configure, build and test all presets |
+| `scripts/verify_phase1.py` | Independent Phase 1 acceptance check |
+| `scripts/validate_tests.py` | Test-suite wiring and documentation validator |
+| `scripts/mutation_test.sh` | Deliberate-error mutation test |
 
 ## Conventions summary
 
