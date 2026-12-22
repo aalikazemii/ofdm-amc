@@ -11,8 +11,8 @@ option(OFDM_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSani
 option(OFDM_BUILD_TESTS "Build the unit tests" ON)
 
 if(OFDM_ENABLE_SANITIZERS)
-    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
-    add_link_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
 endif()
 
 include(cmake/Dependencies.cmake)
