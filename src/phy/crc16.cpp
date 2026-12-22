@@ -26,7 +26,7 @@ void Crc16::write(std::uint16_t crc, std::span<std::uint8_t> out) {
     }
     for (int i = 0; i < conv::kCrcBits; ++i) {
         const int shift = conv::kCrcBits - 1 - i;
-        out[static_cast<std::size_t>(i)] = static_cast<std::uint8_t>((crc >> shift) & 1u);
+        out[static_cast<std::size_t>(i)] = static_cast<std::uint8_t>((static_cast<unsigned>(crc) >> shift) & 1u);
     }
 }
 

@@ -13,6 +13,7 @@
 | `docs/plan/OFDM_Day5_Planning_Package.pdf` | Day 5 planning package, 200 h plan, compiled PDF | Rev. 1.0 |
 | `docs/plan/PHASE1_IMPLEMENTATION_BRIEF.md` | Phase 1 architecture, toolchain, interfaces and acceptance brief | Phase 1 |
 | `docs/plan/PHASE1_GIT_FINALIZE.md` | Phase 1 Git finalization and closeout instructions | Phase 1 |
+| `docs/plan/PHASE2_ACTIVITY_2_1_PROMPT.md` | Activity 2.1 task brief: bit source, packets, CRC-16 | Phase 2, WBS 2.1 |
 | `docs/reports/OFDM_Phase1_Completion_Report_Rev2.tex` | Phase 1 completion report, LaTeX source | Rev. 2.0 |
 | `docs/reports/OFDM_Phase1_Completion_Report_Rev2.pdf` | Phase 1 completion report, compiled PDF | Rev. 2.0 |
 | `docs/archive/phase1/phase1_completion.tex` | Superseded Phase 1 completion report, LaTeX source | Rev. 1.0 (archived) |
