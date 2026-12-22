@@ -235,6 +235,37 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | 42 | `Interfaces.LinkMetricsAccumulation` | `test_interfaces.cpp:204-218` | two frames: `per=0.25`, `ber=8/8320`, `goodputBps(1e-3)=3.072e6` | `[MET-1..3]` | `EXPECT_DOUBLE_EQ`: expectations use the same arithmetic expressions and simple values, so exact within ULP tolerance |
 | 43 | `Interfaces.ModulationIndexRoundTrip` | `test_interfaces.cpp:220-227` | `modulationIndex` and `modulationFromIndex` are inverses for all three modulations | enum/index mapping contract | exact integers |
 
+### `tests/test_crc16.cpp` — 8 tests (activity 2.1)
+
+| # | CTest name | Source | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|---|---|
+| 1 | `Crc16.CheckValue` | `test_crc16.cpp` | ASCII `"123456789"` as 72 bits gives `kCrcCheck` (`0x29B1`) | C7, `[CRC-1]` | exact 16-bit value |
+| 2 | `Crc16.KnownValues` | `test_crc16.cpp` | 1024 zeros `0xF00A`, 1024 ones `0x1DA3`, `pn9(1024)` `0x1C02` | C7, `[CRC-1]`, `[PN-1]` | exact values |
+| 3 | `Crc16.EmptyInput` | `test_crc16.cpp` | empty bit string gives initial register `0xFFFF` | C7, `[CRC-1]` | exact value |
+| 4 | `Crc16.AppendedCrcGivesZero` | `test_crc16.cpp` | appended CRC makes `check` true for payload lengths 1, 7, 16, 100, 1024 | C7, `[CRC-1]` | boolean exact; random payloads from fixed seeds |
+| 5 | `Crc16.EverySingleErrorIsDetected` | `test_crc16.cpp` | every single-bit flip in a 1040-bit packet makes `check` false | C7, `[CRC-1]` | boolean exact; all 1040 positions tried |
+| 6 | `Crc16.EveryBurstUpTo16BitsIsDetected` | `test_crc16.cpp` | every 2..16-bit burst at every start position, flipping first, last and random interior bits, makes `check` false | C7, `[CRC-1]` | boolean exact; deterministic RNG for interior bits |
+| 7 | `Crc16.WriteOrder` | `test_crc16.cpp` | `0x8001` serialises MSB-first as `1`, fourteen `0`s, `1` | C6, C7, `[CRC-1]` | exact bit sequence |
+| 8 | `Crc16.WrongSizeThrows` | `test_crc16.cpp` | `write` with 15 or 17 output positions throws `std::invalid_argument` | API precondition | exception type only |
+
+### `tests/test_bit_source.cpp` — 13 tests (activity 2.1)
+
+| # | CTest name | Source | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|---|---|
+| 9 | `BitSource.PacketsAndPadding` | `test_bit_source.cpp` | packet size 1040; table for 4900/9800/14700; same counts as `derive()` for both shipped configs; exact 1040/1039 boundaries | `[PKT-1]`, `[PKT-2]` | exact integers |
+| 10 | `BitSource.FrameHasValidCrcs` | `test_bit_source.cpp` | after `fillFrame`, every complete packet passes `Crc16::check` for all three modulations | `[PKT-1]`, C7 | boolean exact |
+| 11 | `BitSource.PayloadAndPaddingAreTheRawRandomBits` | `test_bit_source.cpp` | payload and padding equal one raw `Rng::bits` call from the same seed/stream; CRC positions may differ | `[PKT-2]`, C10 | exact bit equality |
+| 12 | `BitSource.RandomStreamPosition` | `test_bit_source.cpp` | bits after `fillFrame` match the bits after one raw `Rng::bits` call of the frame length | C10, `[PKT-2]` | exact bit equality |
+| 13 | `BitSource.SameSeedSameFrame` | `test_bit_source.cpp` | same seed/stream reproduces a frame; another stream gives another frame | C10 | exact equality/inequality |
+| 14 | `BitSource.NoErrors` | `test_bit_source.cpp` | identical sent/received frames report zero errors, `bits=4160`, `goodPayloadBits=4096`, modulation preserved | `[MET-1]` | exact counters |
+| 15 | `BitSource.PaddingErrorsAreIgnored` | `test_bit_source.cpp` | errors only in padding produce no bit or packet errors | `[MET-1]`, `[PKT-2]` | exact counters |
+| 16 | `BitSource.TwoErrorsInOnePacket` | `test_bit_source.cpp` | two errors in one packet: 2 bit errors, 1 packet error, `goodPayloadBits=3072` | `[MET-1]` | exact counters |
+| 17 | `BitSource.PacketBorder` | `test_bit_source.cpp` | errors at bits 1039 and 1040 produce 2 packet errors | `[MET-1]`, `[PKT-1]` | exact counters |
+| 18 | `BitSource.ErrorInvisibleToCrc` | `test_bit_source.cpp` | flips at 100, 104, 111, 116: 4 bit errors, 1 packet error, 0 CRC failures | `[MET-1]`, C7 | exact counters; packet errors come from bit comparison |
+| 19 | `BitSource.FrameShorterThanOnePacket` | `test_bit_source.cpp` | 1039-bit frame has 0 packets, all counters 0, inputs unchanged | `[PKT-1]`, `[MET-1]` | exact counters and unchanged bits |
+| 20 | `BitSource.WrongSizesThrow` | `test_bit_source.cpp` | unequal sent/received sizes and non-positive payload lengths throw `std::invalid_argument` | API precondition | exception type only |
+| 21 | `BitSource.GoldenData` | `test_bit_source.cpp` | every `crc`, `packets`, `frames` and `counts` entry in `tests/golden/crc.json` | `[CRC-1]`, `[PKT-1]`, `[PKT-2]`, `[MET-1]`, C7, C10 | exact values; independent Python reference |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
