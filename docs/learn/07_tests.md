@@ -235,6 +235,19 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | 42 | `Interfaces.LinkMetricsAccumulation` | `test_interfaces.cpp:204-218` | two frames: `per=0.25`, `ber=8/8320`, `goodputBps(1e-3)=3.072e6` | `[MET-1..3]` | `EXPECT_DOUBLE_EQ`: expectations use the same arithmetic expressions and simple values, so exact within ULP tolerance |
 | 43 | `Interfaces.ModulationIndexRoundTrip` | `test_interfaces.cpp:220-227` | `modulationIndex` and `modulationFromIndex` are inverses for all three modulations | enum/index mapping contract | exact integers |
 
+### `tests/test_crc16.cpp` — 8 tests (activity 2.1)
+
+| # | CTest name | Source | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|---|---|
+| 1 | `Crc16.CheckValue` | `test_crc16.cpp` | ASCII `"123456789"` as 72 bits gives `kCrcCheck` (`0x29B1`) | C7, `[CRC-1]` | exact 16-bit value |
+| 2 | `Crc16.KnownValues` | `test_crc16.cpp` | 1024 zeros `0xF00A`, 1024 ones `0x1DA3`, `pn9(1024)` `0x1C02` | C7, `[CRC-1]`, `[PN-1]` | exact values |
+| 3 | `Crc16.EmptyInput` | `test_crc16.cpp` | empty bit string gives initial register `0xFFFF` | C7, `[CRC-1]` | exact value |
+| 4 | `Crc16.AppendedCrcGivesZero` | `test_crc16.cpp` | appended CRC makes `check` true for payload lengths 1, 7, 16, 100, 1024 | C7, `[CRC-1]` | boolean exact; random payloads from fixed seeds |
+| 5 | `Crc16.EverySingleErrorIsDetected` | `test_crc16.cpp` | every single-bit flip in a 1040-bit packet makes `check` false | C7, `[CRC-1]` | boolean exact; all 1040 positions tried |
+| 6 | `Crc16.EveryBurstUpTo16BitsIsDetected` | `test_crc16.cpp` | every 2..16-bit burst at every start position, flipping first, last and random interior bits, makes `check` false | C7, `[CRC-1]` | boolean exact; deterministic RNG for interior bits |
+| 7 | `Crc16.WriteOrder` | `test_crc16.cpp` | `0x8001` serialises MSB-first as `1`, fourteen `0`s, `1` | C6, C7, `[CRC-1]` | exact bit sequence |
+| 8 | `Crc16.WrongSizeThrows` | `test_crc16.cpp` | `write` with 15 or 17 output positions throws `std::invalid_argument` | API precondition | exception type only |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
