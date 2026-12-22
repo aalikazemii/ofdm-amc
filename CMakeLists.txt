@@ -92,6 +92,9 @@ if(OFDM_BUILD_TESTS)
     add_executable(dump_2_2 tests/tools/dump_2_2.cpp)
     target_link_libraries(dump_2_2 PRIVATE ofdm_core ofdm_warnings)
 
+    add_executable(dump_2_3 tests/tools/dump_2_3.cpp)
+    target_link_libraries(dump_2_3 PRIVATE ofdm_core ofdm_warnings)
+
     function(ofdm_cli_test name)
       cmake_parse_arguments(A "" "EXIT;STDOUT_REGEX;STDERR_REGEX;STDOUT_FILE" "ARGS" ${ARGN})
       list(JOIN A_ARGS "|" joined)
