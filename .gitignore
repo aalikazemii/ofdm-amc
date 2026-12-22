@@ -1,6 +1,25 @@
+# build and results
 build/
 results/
 compile_commands.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# LaTeX by-products
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# editors, operating system, temporary folders
 .vscode/
 .idea/
-__pycache__/
+.DS_Store
+*:Zone.Identifier
+_inbox/
