@@ -286,6 +286,24 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `QamModulator.InvalidModulationThrows` | invalid modulation values (`0, 1, 2, 3, 8, 32`) throw `std::invalid_argument` | API precondition | exception type only |
 | `QamModulator.GoldenData` | all `constellations`, `frames` and `decisions` entries of `tests/golden/qam.json` | `[MAP-1]`, `[MAP-2]`, C4, C6 | symbols within `1e-9` relative; bits exact |
 
+### `tests/test_ofdm_tx.cpp` — 13 tests (activity 2.3)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `OfdmModulator.GridPlacement` | sequential data values land in the right rows and active bins, and pilot symbols occupy every row, for default and demo layouts | `[GRID-3]` | exact equality |
+| `OfdmModulator.NullBinsAreZero` | all `N - K` null bins are exactly zero in every row even after a dirty buffer | `[GRID-3]` | exact zero |
+| `OfdmModulator.OldValuesAreErased` | a buffer filled with unrelated values produces the same grid as a clean one | `[GRID-3]` | exact equality |
+| `OfdmModulator.SingleBin` | single bin `k=1` gives `exp(j 2 pi n/N)/sqrt(N)` and magnitude `1/16` for `N=256` | `[OFDM-1]` | `1e-15` absolute |
+| `OfdmModulator.CyclicPrefix` | each symbol's first `N_CP` samples exactly copy its last `N_CP` useful samples | `[OFDM-2]` | exact equality |
+| `OfdmModulator.NoPrefix` | with `N_CP=0` output length is `nSymbols * N` and matches useful parts | `[OFDM-2]` | max error `< 1e-12` |
+| `OfdmModulator.EnergyIsPreserved` | unitary IFFT preserves grid-row energy in every symbol | C2, `[OFDM-1]` | relative error `< 1e-12` |
+| `OfdmModulator.AverageSamplePower` | QPSK useful-sample power equals `K/N = 0.78125` | `[GRID-3]`, `[OFDM-1]` | absolute `1e-12` |
+| `OfdmModulator.ForwardFftReturnsTheGrid` | forward FFT of useful parts recovers every grid row | C2, `[OFDM-1]` | max error `< 1e-12` |
+| `OfdmModulator.SymbolsAreIndependent` | changing symbol 5 data changes only samples `5*274` through `6*274-1` | `[OFDM-2]` | exact outside; at least one inside |
+| `OfdmModulator.LayoutMayBeDestroyed` | modulator still produces identical grid and signal after the original layout object is destroyed | lifetime contract | exact grid; time max error `< 1e-12` |
+| `OfdmModulator.WrongSizesThrow` | each of the four buffer arguments one value too short or too long throws `std::invalid_argument` | API precondition | exception type only |
+| `OfdmModulator.GoldenData` | golden `frames` entries containing `grid`/`time`, plus all `tones` entries | `[GRID-3]`, `[OFDM-1]`, `[OFDM-2]` | max error / max value `< 1e-9` |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
