@@ -76,3 +76,4 @@ A-13 Uncoded packets on EVA reach PER <= 10 % only at very high SNR (about 34 dB
 |---|---|---|---|---|
 | 5 | - | Baseline | Design Freeze (DP2) | - |
 | 5 | assumptions.md | Added C1/C4/C8, SNR axis, channel and LA sections, A-13; reworded EVA statement | Phase 1 closeout review | Documentation only; no value or rule changed |
+| 2026-12-22 | docs | Phase 1 completion report added to `docs/reports/phase1`; specification Rev. 1.3 was missing from `_inbox` and was not added; no change to interfaces, parameters or equations | Phase 1 documentation finalization | Documentation only |

@@ -4,8 +4,9 @@ OFDM-based wireless link-level simulator with adaptive modulation. The project p
 `ofdm_core` library (PHY, channel, receiver, link adaptation, metrics) and the `ofdm_sim`
 command-line front end.
 
-**Status: Phase 1 complete: Design Freeze (v0.1-plan).** The frozen interfaces, the unitary
-PocketFFT engine, the deterministic RNG, configuration loading/validation, the frame layout with
+**Status: Phase 1 is complete; the simulation itself follows in Phase 2.** The frozen
+interfaces, the unitary PocketFFT engine, the deterministic RNG, configuration loading/validation,
+the frame layout with
 PN9 pilots, the 3GPP power-delay profiles, the workspace and the `LinkSimulator`
 dependency-injection constructor are implemented. QAM mapping, OFDM modulation, channel
 convolution, estimation, equalisation, CQI and the adaptation policy are declared but implemented
@@ -31,7 +32,8 @@ or run every preset with `scripts/check_all.sh` (configured with `-DOFDM_WARNING
 
 Verified on GCC 13.3.0 and Clang 18.1.3 with `-DOFDM_WARNINGS_AS_ERRORS=ON`: all five presets
 build warning-free and pass 77/77 tests. See `docs/PHASE1_DOCUMENTATION.md` for the full
-implementation and verification record, and `docs/PHASE2_PLAN.md` for the superseded Phase 2 draft.
+implementation and verification record, `docs/README.md` for the documentation index, and
+`docs/PHASE2_PLAN.md` for the superseded Phase 2 draft.
 
 ## `ofdm_sim` usage
 
