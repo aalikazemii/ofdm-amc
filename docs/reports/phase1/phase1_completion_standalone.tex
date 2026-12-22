@@ -1,0 +1,117 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------ layout and fonts
+\usepackage[a4paper,margin=2.1cm,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[final]{microtype}
+\usepackage{parskip}
+\setlength{\parskip}{0.45em}
+
+% ------------------------------------------------------------------ maths and symbols
+\usepackage{amsmath,amssymb,bm}
+
+% ------------------------------------------------------------------ tables
+\usepackage{array,booktabs,xltabular,multirow,makecell,threeparttable}
+\usepackage[table]{xcolor}
+\renewcommand{\arraystretch}{1.18}
+
+% ------------------------------------------------------------------ colours
+\definecolor{accent}{RGB}{0,82,147}
+\definecolor{critical}{RGB}{190,50,40}
+\definecolor{bufgray}{RGB}{115,115,115}
+\definecolor{okgreen}{RGB}{46,139,87}
+\definecolor{amber}{RGB}{214,148,0}
+\definecolor{codebg}{RGB}{246,247,249}
+\definecolor{rulegray}{RGB}{200,205,212}
+
+% ------------------------------------------------------------------ graphics
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage{pgfgantt}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pdflscape}
+\usepackage[font=small,labelfont={bf,sf},labelsep=period]{caption}
+
+% ------------------------------------------------------------------ lists, boxes, code
+\usepackage{pifont}
+\usepackage{enumitem}
+\setlist{itemsep=0.15em,topsep=0.25em,parsep=0.1em}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{rulegray}, framerule=0.4pt,
+  breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, xleftmargin=2pt, xrightmargin=2pt, aboveskip=0.6em, belowskip=0.6em,
+  keywordstyle=\color{accent}\bfseries, commentstyle=\color{bufgray}\itshape, stringstyle=\color{critical!80!black}
+}
+\lstdefinelanguage{json}{morestring=[b]", morecomment=[l]{//}, literate={:}{{\textcolor{accent}{:}}}1}
+\lstdefinelanguage{mermaid}{morekeywords={gantt,title,dateFormat,axisFormat,todayMarker,section,flowchart,subgraph,end,milestone,crit,done,active}, sensitive=true}
+
+% ------------------------------------------------------------------ headings
+\usepackage{titlesec}
+\titleformat{\part}[display]{\sffamily\bfseries\color{accent}}{\LARGE Part \thepart}{0.4em}{\Huge}[\vspace{0.3em}{\color{accent}\titlerule[1.2pt]}]
+\titlespacing*{\part}{0pt}{0pt}{1.2em}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
+\titlespacing*{\subsubsection}{0pt}{0.8em}{0.25em}
+\counterwithin*{section}{part}
+\renewcommand{\thesection}{\Roman{part}.\arabic{section}}
+
+% ------------------------------------------------------------------ header / footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\curpart}{}
+\fancyhead[L]{\sffamily\footnotesize\color{bufgray}OFDM Link-Level Simulator with Adaptive Modulation}
+\fancyhead[R]{\sffamily\footnotesize\color{bufgray}\curpart}
+\fancyfoot[L]{\sffamily\footnotesize\color{bufgray}Day 5 Initial Planning Package}
+\fancyfoot[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+
+% ------------------------------------------------------------------ helpers
+\newcommand{\Nfft}{N_{\mathrm{FFT}}}
+\newcommand{\Ncp}{N_{\mathrm{CP}}}
+\newcommand{\Lch}{L_{\mathrm{ch}}}
+\newcommand{\EsNo}{E_s/N_0}
+\newcommand{\geff}{\gamma_{\mathrm{eff}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\hi}[1]{\textcolor{critical}{\textbf{#1}}}
+\newcommand{\ok}{\textcolor{okgreen}{\ding{51}}}
+\newtcolorbox{keybox}[1][]{colback=accent!4, colframe=accent!60, boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt, fonttitle=\sffamily\bfseries\small, #1}
+\newtcolorbox{notebox}[1][]{colback=amber!7, colframe=amber!70, boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt, fonttitle=\sffamily\bfseries\small, #1}
+\newcommand{\partnote}[1]{\begin{tcolorbox}[colback=black!3,colframe=black!25,boxrule=0.4pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt]\small #1\end{tcolorbox}}
+
+\usepackage{tocloft}
+\setlength{\cftsecnumwidth}{3.3em}
+\setlength{\cftsubsecindent}{3.3em}\setlength{\cftsubsecnumwidth}{4.0em}
+\renewcommand{\cftsecfont}{\sffamily}\renewcommand{\cftsecpagefont}{\sffamily}
+\renewcommand{\cftpartfont}{\sffamily\bfseries\color{accent}}
+\setcounter{tocdepth}{2}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Day 5 Initial Planning Package - OFDM Adaptive Modulation Simulator}, pdfauthor={Project engineer}}
+\usepackage{bookmark}
+\makeatletter\newcommand{\rawinput}[1]{\@@input #1 }\makeatother
+\newcommand{\authorname}{[Engineer name]}
+\newcommand{\supervisor}{[Supervisor name]}
+
+
+\begin{document}
+% Compatibility for LaTeX kernels older than the installed user packages:
+\providecommand{\SuspendTagging}[1]{}
+\providecommand{\ResumeTagging}[1]{}
+\makeatletter\providecommand{\insert@pcolumn}{\insert@column}\makeatother
+\renewcommand{\curpart}{Appendix A: Phase 1 completion report}
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\setcounter{section}{0}
+\input{phase1_completion}
+\end{document}
