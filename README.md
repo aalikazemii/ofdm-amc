@@ -33,7 +33,7 @@ The three AWGN validation sweeps (QPSK, 16-QAM, 64-QAM down to BER `1e-5`) use t
 simulate, compare the results with theory and draw the figure:
 
 ```sh
-scripts/run_awgn.sh
+scripts/phase2/run_awgn.sh
 ```
 
 The script writes `results/dp2/awgn_{qpsk,16qam,64qam}.csv`, the matching `*_run.json` files,
@@ -53,7 +53,7 @@ To check the whole decision point DP2 (tests, comparisons with Python for activi
 the three AWGN sweeps, repeatability, frozen headers and the recorded program version):
 
 ```sh
-scripts/dp2_gate.sh
+scripts/phase2/dp2_gate.sh
 ```
 
 The working tree must be clean before this script runs. It takes several minutes, prints the
@@ -68,9 +68,9 @@ checklist items G1 to G9 in `results/dp2/dp2_checklist.txt`, and must end with `
 | `clang-asan` | Clang (`clang++`) | Debug with ASan/UBSan |
 
 Verified on GCC 13.3.0 and Clang 18.1.3 with `-DOFDM_WARNINGS_AS_ERRORS=ON`: all five presets
-build warning-free and pass the complete test suite. See `docs/PHASE1_DOCUMENTATION.md` for the
-Phase 1 implementation and verification record, `docs/README.md` for the documentation index,
-and `docs/PHASE2_PLAN.md` for the superseded Phase 2 draft.
+build warning-free and pass the complete test suite. See `docs/archive/phase1/PHASE1_DOCUMENTATION.md`
+for the Phase 1 implementation and verification record, `docs/README.md` for the documentation
+index, and `docs/archive/phase2/PHASE2_PLAN.md` for the superseded Phase 2 draft.
 
 ## `ofdm_sim` usage
 
@@ -105,25 +105,26 @@ Exit codes: `0` success, `1` configuration error (`configuration error: ...`) or
 | `include/ofdm/` | Frozen public interfaces, grouped by module |
 | `src/` | Phase 1 implementations and the CLI |
 | `configs/` | `default.json`, `demo.json` and the `awgn_*.json` sweep profiles |
-| `python/` | Python reference formulas, AWGN gate and plotting (`python/ofdmlab/`) |
-| `tests/` | GoogleTest unit tests, CLI tests, golden output and negative fixtures |
-| `docs/README.md` | Documentation index |
+| `python/` | Shared reference formulas (`python/ofdmlab/`) and Phase 2 gates/plotting (`python/ofdmlab/phase2/`) |
+| `tests/` | GoogleTest unit tests, CLI tests, golden output, negative fixtures and Phase 2 dump tools (`tests/tools/phase2/`) |
+| `docs/README.md` | Documentation index and old/new path map |
 | `docs/assumptions.md` | Normative assumptions and conventions |
 | `docs/spec/` | Implementation specification Rev. 1.3 (`.tex`, `.pdf`) |
 | `docs/reports/` | Phase 1 completion report Rev. 2.0 (`.tex`, `.pdf`) |
-| `docs/archive/` | Superseded Phase 1 completion report |
-| `docs/plan/` | Planning package Rev. 1.0, implementation brief and Git finalization instructions |
-| `docs/PHASE1_DOCUMENTATION.md` | Consolidated Phase 1 implementation and verification record |
-| `docs/PROJECT_FILES.md` | One-line-per-file repository inventory |
-| `docs/PHASE2_PLAN.md` | Superseded draft plan for the next phase |
+| `docs/plan/phase1/` | Day 5 planning package Rev. 1.0, Phase 1 implementation brief and Git finalization instructions |
+| `docs/plan/phase2/` | Phase 2 activity prompts and repository cleanup task brief |
+| `docs/archive/phase1/` | Superseded Phase 1 completion report, Phase 1 records and exploratory visualization script |
+| `docs/archive/phase2/` | Superseded draft Phase 2 plan |
+| `docs/learn/` | Study guide to the Phase 1 codebase |
 | `cmake/Dependencies.cmake` | Pinned FetchContent dependencies with SHA256 hashes |
 | `cmake/RunAndCheck.cmake` | Generic CLI test checker (exit code and output) |
 | `scripts/check_all.sh` | Configure, build and test all presets |
-| `scripts/run_awgn.sh` | Run the three AWGN sweeps, compare with theory and draw the figure |
-| `scripts/dp2_gate.sh` | Check the whole DP2 decision point (items G1 to G9) |
-| `scripts/verify_phase1.py` | Independent Phase 1 acceptance check |
 | `scripts/validate_tests.py` | Test-suite wiring and documentation validator |
-| `scripts/mutation_test.sh` | Deliberate-error mutation test |
+| `scripts/phase1/verify_phase1.py` | Independent Phase 1 acceptance check |
+| `scripts/phase1/mutation_test.sh` | Deliberate-error mutation test |
+| `scripts/phase2/run_awgn.sh` | Run the three AWGN sweeps, compare with theory and draw the figure |
+| `scripts/phase2/dp2_gate.sh` | Check the whole DP2 decision point (items G1 to G9) |
+| `scripts/phase2/compare_2_*.sh` | Compare C++ golden dumps with the Phase 2 Python references |
 
 ## Conventions summary
 

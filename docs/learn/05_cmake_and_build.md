@@ -232,7 +232,7 @@ execute_process(COMMAND "${EXE}" ${_args}
 - Lines 6–10 require `EXE` and `EXPECT_EXIT`, otherwise fatal error.
 - Lines 11–14 turn the `|`-separated `ARGS` string into a CMake list `_args` (semicolon-separated).
 - Lines 15–17 default `WORKDIR` to the script's directory if not supplied.
-- Lines 18–20 run the executable with `execute_process`, capturing exit code `_rc`, stdout `_out`, and stderr `_err`. Running with `WORKING_DIRECTORY` set to the source root (passed by `CMakeLists.txt:85`) is why relative arguments like `configs/default.json` work — the fix recorded as errata E7 in `PHASE1_DOCUMENTATION.md`.
+- Lines 18–20 run the executable with `execute_process`, capturing exit code `_rc`, stdout `_out`, and stderr `_err`. Running with `WORKING_DIRECTORY` set to the source root (passed by `CMakeLists.txt:85`) is why relative arguments like `configs/default.json` work — the fix recorded as errata E7 in `docs/archive/phase1/PHASE1_DOCUMENTATION.md`.
 
 The rest checks expectations and fails with a detailed message:
 

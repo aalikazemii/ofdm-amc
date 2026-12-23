@@ -7,7 +7,7 @@
    and compared with what the binary prints.
 
 Usage:
-  python3 scripts/phase1/verify_phase1.py --brief docs/plan/PHASE1_IMPLEMENTATION_BRIEF.md \
+  python3 scripts/phase1/verify_phase1.py --brief docs/plan/phase1/PHASE1_IMPLEMENTATION_BRIEF.md \
                            --repo ~/fara/ofdm-amc --sim ~/fara/ofdm-amc/build/release/ofdm_sim
 Exit code 0 = all checks passed.
 """

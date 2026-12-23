@@ -139,10 +139,10 @@ Entries marked `*` are **declared only**: the interface exists, but its implemen
 | `README.md` | Project introduction and status; summarised in `01` |
 | `THIRD_PARTY.md` | Dependencies, licences, SHA256; covered in `05` |
 | `docs/assumptions.md` | Conventions C1–C10 and assumptions A-01…A-13; used in `02` |
-| `docs/PHASE1_DOCUMENTATION.md` | Full Phase 1 document and errata E1–E7 |
-| `docs/PHASE1_CLOSEOUT_REPORT.md` | Closeout report T1–T8 |
-| `docs/PHASE2_PLAN.md` | **SUPERSEDED DRAFT** — not implemented in Phase 1 |
-| `docs/PROJECT_FILES.md` | Repository file inventory |
+| `docs/archive/phase1/PHASE1_DOCUMENTATION.md` | Full Phase 1 document and errata E1–E7 |
+| `docs/archive/phase1/PHASE1_CLOSEOUT_REPORT.md` | Closeout report T1–T8 |
+| `docs/archive/phase2/PHASE2_PLAN.md` | **SUPERSEDED DRAFT** — not implemented in Phase 1 |
+| `docs/archive/phase1/PROJECT_FILES.md` | Repository file inventory |
 
 ## Compiled examples (`docs/learn/examples/`)
 

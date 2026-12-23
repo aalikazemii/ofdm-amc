@@ -145,7 +145,7 @@ std::span<std::uint8_t> txBits() noexcept { return txBits_; }
 std::span<double> postSnr() noexcept { return postSnr_; }
 ```
 
-These functions are not `const`-qualified: they require a non-const `Workspace` and return writable spans (to fill the buffers). If you had `const Workspace ws`, you could not call them; either the function must be `const` (returning `std::span<const T>`) or the object must be non-const. This is recorded as a fix in `PHASE1_DOCUMENTATION.md`. By contrast, in `FrameLayout`:
+These functions are not `const`-qualified: they require a non-const `Workspace` and return writable spans (to fill the buffers). If you had `const Workspace ws`, you could not call them; either the function must be `const` (returning `std::span<const T>`) or the object must be non-const. This is recorded as a fix in `docs/archive/phase1/PHASE1_DOCUMENTATION.md`. By contrast, in `FrameLayout`:
 
 ```cpp
 // include/ofdm/phy/frame_layout.hpp:19-24

@@ -46,7 +46,7 @@ Give the exact command to run only parameterised rule-rejection tests, the comma
 Compile `int main() { int i = -1; unsigned u = i; return 0; }` with GCC 13 using `-Wconversion`, and with Clang 18 using `-Wconversion`. Which compiler warns, and under which flag name is the warning reported? What must be added for GCC to report it too?
 
 ### Exercise 12 (L2) — Relative paths in CLI tests
-`CMakeLists.txt:84-85` passes `-DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}` to `RunAndCheck.cmake` for every CLI test. Explain what would go wrong with `cli_describe_default` if `WORKDIR` were not set, tracing the path from `add_test` to the `--config configs/default.json` argument. (This is errata E7 in `docs/PHASE1_DOCUMENTATION.md`.)
+`CMakeLists.txt:84-85` passes `-DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}` to `RunAndCheck.cmake` for every CLI test. Explain what would go wrong with `cli_describe_default` if `WORKDIR` were not set, tracing the path from `add_test` to the `--config configs/default.json` argument. (This is errata E7 in `docs/archive/phase1/PHASE1_DOCUMENTATION.md`.)
 
 ### Exercise 13 (L3) — Add validation rule V15
 Add a rule **V15**: `n_symbols_per_frame` must not exceed 200. (a) Where in `validate()` would you insert it and why there? (b) Write the check, message and `throw`. (c) Add one parameterised test case so `Rules/ConfigReject` covers it. (d) What new test counts should appear? (e) Which existing tests, if any, would the new rule affect?
