@@ -16,6 +16,7 @@
 | `docs/plan/PHASE2_ACTIVITY_2_1_PROMPT.md` | Activity 2.1 task brief: bit source, packets, CRC-16 | Phase 2, WBS 2.1 |
 | `docs/plan/PHASE2_ACTIVITY_2_2_PROMPT.md` | Activity 2.2 task brief: Gray-mapped QAM mapper and demapper | Phase 2, WBS 2.2 |
 | `docs/plan/PHASE2_ACTIVITY_2_3_PROMPT.md` | Activity 2.3 task brief: OFDM transmitter | Phase 2, WBS 2.3 |
+| `docs/plan/PHASE2_ACTIVITY_2_4_PROMPT.md` | Activity 2.4 task brief: OFDM receiver, data extraction and ideal-channel loop-back | Phase 2, WBS 2.4 |
 | `docs/reports/OFDM_Phase1_Completion_Report_Rev2.tex` | Phase 1 completion report, LaTeX source | Rev. 2.0 |
 | `docs/reports/OFDM_Phase1_Completion_Report_Rev2.pdf` | Phase 1 completion report, compiled PDF | Rev. 2.0 |
 | `docs/archive/phase1/phase1_completion.tex` | Superseded Phase 1 completion report, LaTeX source | Rev. 1.0 (archived) |
