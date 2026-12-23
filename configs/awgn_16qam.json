@@ -1,0 +1,41 @@
+{
+  "profile": "awgn_16qam",
+  "seed": 20261231,
+  "ofdm": {
+    "n_fft": 256,
+    "n_active_subcarriers": 200,
+    "n_cp": 18,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 8,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 1024,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "awgn"
+  },
+  "receiver": {
+    "estimator": "perfect",
+    "equalizer": "zf",
+    "noise_variance": "genie"
+  },
+  "link_adaptation": {
+    "policy": "fixed",
+    "fixed_modulation": 16
+  },
+  "sweep": {
+    "snr_db": [
+      7.0,
+      20.0,
+      1.0
+    ],
+    "min_packet_errors": 300,
+    "min_frames": 200,
+    "max_frames": 60000
+  },
+  "output": {
+    "dir": "results/dp2"
+  }
+}

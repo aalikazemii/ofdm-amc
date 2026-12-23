@@ -4,17 +4,17 @@ OFDM-based wireless link-level simulator with adaptive modulation. The project p
 `ofdm_core` library (PHY, channel, receiver, link adaptation, metrics) and the `ofdm_sim`
 command-line front end.
 
-**Status: Phase 2 through activity 2.7 is implemented.** The `ofdm_core` library provides
+**Status: Phase 2 through activity 2.8 is implemented.** The `ofdm_core` library provides
 Phase 1 interfaces and engine plus the Phase 2 blocks through activity 2.6 (bit source and
-packets, Gray-mapped QAM, OFDM transmitter and receiver, AWGN and TDL channels) and activity
-2.7 (`LinkSimulator::runPoint`, `MonteCarloRunner`, `ResultWriter`). `ofdm_sim --config FILE`
-runs a complete simulation and writes the CSV and JSON result files.
+packets, Gray-mapped QAM, OFDM transmitter and receiver, AWGN and TDL channels), activity 2.7
+(`LinkSimulator::runPoint`, `MonteCarloRunner`, `ResultWriter`) and activity 2.8 (three AWGN
+sweeps down to BER `1e-5`, comparison with theory, figure and the DP2 gate). `ofdm_sim
+--config FILE` runs a complete simulation and writes the CSV and JSON result files.
 
 The current Phase 2 runner supports only the AWGN channel with fixed modulation and the Phase 2
 placeholder receiver stages (`perfect` estimator, `zf` equalizer, `genie` noise variance).
 Channel estimation, equalisation, noise-variance estimation and adaptive modulation are Phase 3
-work; configurations requesting those blocks are rejected with a `ConfigError`. The full AWGN
-validation of activity 2.8 is not yet part of this branch.
+work; configurations requesting those blocks are rejected with a `ConfigError`.
 
 ## Build and test
 
@@ -25,6 +25,39 @@ cmake --preset asan    && cmake --build --preset asan    && ctest --preset asan
 ```
 
 or run every preset with `scripts/check_all.sh` (configured with `-DOFDM_WARNINGS_AS_ERRORS=ON`).
+
+## AWGN sweeps and the DP2 gate
+
+The three AWGN validation sweeps (QPSK, 16-QAM, 64-QAM down to BER `1e-5`) use the configurations
+`configs/awgn_qpsk.json`, `configs/awgn_16qam.json` and `configs/awgn_64qam.json`. To build,
+simulate, compare the results with theory and draw the figure:
+
+```sh
+scripts/run_awgn.sh
+```
+
+The script writes `results/dp2/awgn_{qpsk,16qam,64qam}.csv`, the matching `*_run.json` files,
+`results/dp2/awgn_gate.txt` with the comparison against theory, and
+`results/dp2/awgn_ber_per.png`/`.pdf`. It must end with `AWGN GATE PASSED` (all points within
+`+-0.2 dB`). The figure needs matplotlib, installed inside the local virtual environment:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r python/requirements.txt
+```
+
+The figure is optional; the gate result does not depend on it. Set `SIM=path/to/ofdm_sim` to use
+an existing binary without rebuilding.
+
+To check the whole decision point DP2 (tests, comparisons with Python for activities 2.1 to 2.7,
+the three AWGN sweeps, repeatability, frozen headers and the recorded program version):
+
+```sh
+scripts/dp2_gate.sh
+```
+
+The working tree must be clean before this script runs. It takes several minutes, prints the
+checklist items G1 to G9 in `results/dp2/dp2_checklist.txt`, and must end with `DP2: PASSED`.
 
 | Preset | Compiler | Configuration |
 |---|---|---|
@@ -71,7 +104,8 @@ Exit codes: `0` success, `1` configuration error (`configuration error: ...`) or
 |---|---|
 | `include/ofdm/` | Frozen public interfaces, grouped by module |
 | `src/` | Phase 1 implementations and the CLI |
-| `configs/` | `default.json` and `demo.json` profiles |
+| `configs/` | `default.json`, `demo.json` and the `awgn_*.json` sweep profiles |
+| `python/` | Python reference formulas, AWGN gate and plotting (`python/ofdmlab/`) |
 | `tests/` | GoogleTest unit tests, CLI tests, golden output and negative fixtures |
 | `docs/README.md` | Documentation index |
 | `docs/assumptions.md` | Normative assumptions and conventions |
@@ -85,6 +119,8 @@ Exit codes: `0` success, `1` configuration error (`configuration error: ...`) or
 | `cmake/Dependencies.cmake` | Pinned FetchContent dependencies with SHA256 hashes |
 | `cmake/RunAndCheck.cmake` | Generic CLI test checker (exit code and output) |
 | `scripts/check_all.sh` | Configure, build and test all presets |
+| `scripts/run_awgn.sh` | Run the three AWGN sweeps, compare with theory and draw the figure |
+| `scripts/dp2_gate.sh` | Check the whole DP2 decision point (items G1 to G9) |
 | `scripts/verify_phase1.py` | Independent Phase 1 acceptance check |
 | `scripts/validate_tests.py` | Test-suite wiring and documentation validator |
 | `scripts/mutation_test.sh` | Deliberate-error mutation test |

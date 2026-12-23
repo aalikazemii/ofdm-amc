@@ -107,10 +107,11 @@ int main(int argc, char** argv) {
         const std::vector<ofdm::PointResult> results = runner.run([&](const ofdm::PointResult& point) {
             writer.addPoint(point);
             ++pointNumber;
-            std::cerr << '[' << pointNumber << '/' << runner.pointCount() << "] SNR " << point.snrDb
-                      << " dB: " << point.metrics.frames << " frames, BER " << std::scientific
-                      << std::setprecision(2) << point.metrics.ber() << ", PER " << point.metrics.per()
-                      << '\n';
+            std::ostringstream line;
+            line << '[' << pointNumber << '/' << runner.pointCount() << "] SNR " << point.snrDb
+                 << " dB: " << point.metrics.frames << " frames, BER " << std::scientific
+                 << std::setprecision(2) << point.metrics.ber() << ", PER " << point.metrics.per();
+            std::cerr << line.str() << '\n';
         });
         (void)results;
         const double durationSeconds =
