@@ -167,6 +167,15 @@ if(OFDM_BUILD_TESTS)
     ofdm_cli_test(cli_validate_demo EXIT 0
         ARGS --config configs/demo.json --validate-only
         STDOUT_REGEX "^OK: demo")
+    ofdm_cli_test(cli_validate_awgn_qpsk EXIT 0
+        ARGS --config configs/awgn_qpsk.json --validate-only
+        STDOUT_REGEX "^OK: awgn_qpsk")
+    ofdm_cli_test(cli_validate_awgn_16qam EXIT 0
+        ARGS --config configs/awgn_16qam.json --validate-only
+        STDOUT_REGEX "^OK: awgn_16qam")
+    ofdm_cli_test(cli_validate_awgn_64qam EXIT 0
+        ARGS --config configs/awgn_64qam.json --validate-only
+        STDOUT_REGEX "^OK: awgn_64qam")
     ofdm_cli_test(cli_reject_bad_cp EXIT 1
         ARGS --config tests/data/bad_cp_etu.json --validate-only
         STDERR_REGEX "configuration error: \\[V10\\]")
@@ -189,6 +198,9 @@ if(OFDM_BUILD_TESTS)
     ofdm_cli_test(cli_run_small EXIT 0
         ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_demo_16qam_clean.json
         STDOUT_REGEX "run_demo_16qam_clean\\.csv")
+    ofdm_cli_test(cli_run_progress EXIT 0
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_demo_qpsk.json
+        STDERR_REGEX "\\[2/4\\] SNR 7 dB: 5 frames")
     ofdm_cli_test(cli_run_not_available EXIT 1
         ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/configs/default.json
         STDERR_REGEX "channel\\.type")
