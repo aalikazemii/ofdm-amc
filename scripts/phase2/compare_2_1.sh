@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Compare the C++ and the Python version of activity 2.1 (bit source, packets, CRC-16).
 #
-#   scripts/compare_2_1.sh              build with preset "release", then compare
-#   scripts/compare_2_1.sh debug        use another preset
-#   DUMP=path/to/dump_2_1 scripts/compare_2_1.sh     compare an existing program, no build
+#   scripts/phase2/compare_2_1.sh              build with preset "release", then compare
+#   scripts/phase2/compare_2_1.sh debug        use another preset
+#   DUMP=path/to/dump_2_1 scripts/phase2/compare_2_1.sh     compare an existing program, no build
 #
 # Exit code: 0 = everything agrees, 1 = a difference was found, 2 = the comparison could not run.
 # The script deletes nothing. It only overwrites its own files in results/compare_2_1/.
 set -uo pipefail
-cd "$(dirname "$0")/.." || exit 2
+cd "$(dirname "$0")/../.." || exit 2
 
 PRESET="${1:-release}"
 GOLDEN="tests/golden/crc.json"
@@ -21,7 +21,7 @@ mkdir -p "$OUT" || stop "cannot create $OUT"
 : > "$OUT/cpp.txt"
 
 echo "[1/3] Python reference"
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m ofdmlab.golden_2_1 \
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m ofdmlab.phase2.golden_2_1 \
     --json "$OUT/crc.json" --text "$OUT/python.txt" || stop "the Python reference failed"
 [ -f "$GOLDEN" ] || stop "$GOLDEN is missing"
 cmp -s "$OUT/crc.json" "$GOLDEN" || stop "$GOLDEN does not match the Python code; one of them was changed"

@@ -1,7 +1,7 @@
 """Figure of the AWGN sweeps: lines = theory, markers = ofdm_sim. Needs matplotlib (python/requirements.txt).
 
 Usage, from the main folder:
-    PYTHONPATH=python .venv/bin/python -m ofdmlab.plot_awgn results/dp2 results/dp2/awgn_ber_per configs/awgn_qpsk.json ...
+    PYTHONPATH=python .venv/bin/python -m ofdmlab.phase2.plot_awgn results/dp2 results/dp2/awgn_ber_per configs/awgn_qpsk.json ...
 """
 import argparse
 
@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from .awgn import theory_ber  # noqa: E402
+from ..awgn import theory_ber  # noqa: E402
 from .awgn_gate import NAMES, load, theory_per  # noqa: E402
 
 STYLE = {4: ("#257de0", "o"), 16: ("#f47230", "s"), 64: ("#00b894", "^")}

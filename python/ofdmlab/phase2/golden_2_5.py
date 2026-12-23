@@ -1,10 +1,10 @@
 """Reference data for activity 2.5 (AWGN channel, SNR convention, overhead).
 
 Usage, from the folder python/:
-    python3 -m ofdmlab.golden_2_5 --json ../tests/golden/awgn.json    write inputs and expected values
-    python3 -m ofdmlab.golden_2_5 --check ../tests/golden/awgn.json   compare a golden file with this code
-    python3 -m ofdmlab.golden_2_5 --text python.txt                   write the comparison format
-    python3 -m ofdmlab.golden_2_5 --ber cpp_ber.txt                   compare simulated BER with theory
+    python3 -m ofdmlab.phase2.golden_2_5 --json ../tests/golden/awgn.json    write inputs and expected values
+    python3 -m ofdmlab.phase2.golden_2_5 --check ../tests/golden/awgn.json   compare a golden file with this code
+    python3 -m ofdmlab.phase2.golden_2_5 --text python.txt                   write the comparison format
+    python3 -m ofdmlab.phase2.golden_2_5 --ber cpp_ber.txt                   compare simulated BER with theory
 
 Only the Python standard library is needed.
 """
@@ -12,14 +12,14 @@ import argparse
 import json
 import math
 
-from .awgn import (NoisyStream, equivalent_snr, noise_variance, overhead, simulate_ber, theory_ber,
-                   theory_ber_by_levels)
-from .bit_source import build_frame, count_errors
+from ..awgn import (NoisyStream, equivalent_snr, noise_variance, overhead, simulate_ber, theory_ber,
+                    theory_ber_by_levels)
+from ..bit_source import build_frame, count_errors
 from .golden_2_1 import COUNT_KEYS
 from .golden_2_3 import DEFAULT, DEMO, FIELDS, pairs, same
-from .ofdm_rx import demodulate, extract_data
-from .ofdm_tx import Layout, build_grid, modulate
-from .qam import BITS_PER_SYMBOL, decide, modulate as qam_modulate
+from ..ofdm_rx import demodulate, extract_data
+from ..ofdm_tx import Layout, build_grid, modulate
+from ..qam import BITS_PER_SYMBOL, decide, modulate as qam_modulate
 
 NAMES = {4: "QPSK", 16: "16-QAM", 64: "64-QAM"}
 LIMIT_DB = 0.2

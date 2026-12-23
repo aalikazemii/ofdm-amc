@@ -1,9 +1,9 @@
 """Reference data for activity 2.4 (OFDM receiver and loop-back).
 
 Usage, from the folder python/:
-    python3 -m ofdmlab.golden_2_4 --json ../tests/golden/ofdm_rx.json    write inputs and expected values
-    python3 -m ofdmlab.golden_2_4 --check ../tests/golden/ofdm_rx.json   compare a golden file with this code
-    python3 -m ofdmlab.golden_2_4 --text python.txt                      write the comparison format
+    python3 -m ofdmlab.phase2.golden_2_4 --json ../tests/golden/ofdm_rx.json    write inputs and expected values
+    python3 -m ofdmlab.phase2.golden_2_4 --check ../tests/golden/ofdm_rx.json   compare a golden file with this code
+    python3 -m ofdmlab.phase2.golden_2_4 --text python.txt                      write the comparison format
 
 Only the Python standard library is needed.
 """
@@ -11,13 +11,13 @@ import argparse
 import json
 import math
 
-from .bit_source import build_frame, count_errors
+from ..bit_source import build_frame, count_errors
 from .golden_2_1 import COUNT_KEYS
 from .golden_2_3 import DEFAULT, DEMO, FIELDS, SPECIAL, energy, pairs, same
-from .ofdm_rx import demodulate, extract_data, forward_dft
-from .ofdm_tx import Layout, build_grid, inverse_dft, modulate
-from .qam import BITS_PER_SYMBOL, ENERGY, decide, modulate as qam_modulate
-from .rng import Mt19937_64, random_bits
+from ..ofdm_rx import demodulate, extract_data, forward_dft
+from ..ofdm_tx import Layout, build_grid, inverse_dft, modulate
+from ..qam import BITS_PER_SYMBOL, ENERGY, decide, modulate as qam_modulate
+from ..rng import Mt19937_64, random_bits
 
 
 def require(ok, what):

@@ -2,14 +2,14 @@
 # Compare complete simulations of ofdm_sim with the Python version (activity 2.7: main loop, metrics,
 # result files), and check the behaviour of the command-line tool.
 #
-#   scripts/compare_2_7.sh              build with preset "release", then compare
-#   scripts/compare_2_7.sh asan         use another preset
-#   SIM=path/to/ofdm_sim scripts/compare_2_7.sh     compare an existing program, no build
+#   scripts/phase2/compare_2_7.sh              build with preset "release", then compare
+#   scripts/phase2/compare_2_7.sh asan         use another preset
+#   SIM=path/to/ofdm_sim scripts/phase2/compare_2_7.sh     compare an existing program, no build
 #
 # Exit code: 0 = everything agrees, 1 = a difference was found, 2 = the comparison could not run.
 # The script deletes nothing. It only overwrites its own files in results/compare_2_7/.
 set -uo pipefail
-cd "$(dirname "$0")/.." || exit 2
+cd "$(dirname "$0")/../.." || exit 2
 
 PRESET="${1:-release}"
 RUNS="tests/golden/run"
@@ -46,7 +46,7 @@ for c in "${CONFIGS[@]}"; do
 done
 
 echo "[3/4] Comparison with Python"
-python3 -m ofdmlab.golden_2_7 --golden "$GOLDEN" --compare "$OUT" "${CONFIGS[@]}" || bad=1
+python3 -m ofdmlab.phase2.golden_2_7 --golden "$GOLDEN" --compare "$OUT" "${CONFIGS[@]}" || bad=1
 
 echo
 echo "[4/4] Behaviour of the program"

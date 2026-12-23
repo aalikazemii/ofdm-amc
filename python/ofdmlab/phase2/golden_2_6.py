@@ -1,10 +1,10 @@
 """Reference data for activity 2.6 (fading channel).
 
 Usage, from the folder python/:
-    python3 -m ofdmlab.golden_2_6 --json ../tests/golden/channel.json    write inputs and expected values
-    python3 -m ofdmlab.golden_2_6 --check ../tests/golden/channel.json   compare a golden file with this code
-    python3 -m ofdmlab.golden_2_6 --text python.txt                      write the comparison format
-    python3 -m ofdmlab.golden_2_6 --stats cpp_stats.txt                  compare C++ statistics with theory
+    python3 -m ofdmlab.phase2.golden_2_6 --json ../tests/golden/channel.json    write inputs and expected values
+    python3 -m ofdmlab.phase2.golden_2_6 --check ../tests/golden/channel.json   compare a golden file with this code
+    python3 -m ofdmlab.phase2.golden_2_6 --text python.txt                      write the comparison format
+    python3 -m ofdmlab.phase2.golden_2_6 --stats cpp_stats.txt                  compare C++ statistics with theory
 
 Only the Python standard library is needed.
 """
@@ -12,14 +12,14 @@ import argparse
 import json
 import math
 
-from .awgn import NoisyStream
-from .bit_source import build_frame, count_errors
+from ..awgn import NoisyStream
+from ..bit_source import build_frame, count_errors
 from .golden_2_1 import COUNT_KEYS
 from .golden_2_3 import DEFAULT, DEMO, FIELDS, pairs, same
-from .ofdm_rx import demodulate
-from .ofdm_tx import Layout, build_grid, modulate
-from .qam import BITS_PER_SYMBOL, decide, modulate as qam_modulate
-from .tdl import FadingChannel, bessel_j0, correlation, profile_3gpp, profile_exponential
+from ..ofdm_rx import demodulate
+from ..ofdm_tx import Layout, build_grid, modulate
+from ..qam import BITS_PER_SYMBOL, decide, modulate as qam_modulate
+from ..tdl import FadingChannel, bessel_j0, correlation, profile_3gpp, profile_exponential
 
 FS_DEFAULT = 3.84e6
 T_DEFAULT = 14 * 274 / FS_DEFAULT

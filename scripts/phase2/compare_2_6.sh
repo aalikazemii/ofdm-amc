@@ -2,14 +2,14 @@
 # Compare the C++ and the Python version of activity 2.6 (fading channel),
 # and compare the statistics of the channel with theory.
 #
-#   scripts/compare_2_6.sh              build with preset "release", then compare
-#   scripts/compare_2_6.sh asan         use another preset (slower)
-#   DUMP=path/to/dump_2_6 scripts/compare_2_6.sh     compare an existing program, no build
+#   scripts/phase2/compare_2_6.sh              build with preset "release", then compare
+#   scripts/phase2/compare_2_6.sh asan         use another preset (slower)
+#   DUMP=path/to/dump_2_6 scripts/phase2/compare_2_6.sh     compare an existing program, no build
 #
 # Exit code: 0 = everything agrees, 1 = a difference was found, 2 = the comparison could not run.
 # The script deletes nothing. It only overwrites its own files in results/compare_2_6/.
 set -uo pipefail
-cd "$(dirname "$0")/.." || exit 2
+cd "$(dirname "$0")/../.." || exit 2
 
 PRESET="${1:-release}"
 GOLDEN="tests/golden/channel.json"
@@ -25,7 +25,7 @@ mkdir -p "$OUT" || stop "cannot create $OUT"
 
 echo "[1/4] Python reference"
 [ -f "$GOLDEN" ] || stop "$GOLDEN is missing"
-python3 -m ofdmlab.golden_2_6 --check "$GOLDEN" --text "$OUT/python.txt" || stop "the Python reference failed"
+python3 -m ofdmlab.phase2.golden_2_6 --check "$GOLDEN" --text "$OUT/python.txt" || stop "the Python reference failed"
 
 echo "[2/4] C++ program"
 if [ -z "$DUMP" ]; then
@@ -50,7 +50,7 @@ values=$?
 
 echo
 echo "[4/4] Statistics of the channel"
-python3 -m ofdmlab.golden_2_6 --stats "$OUT/cpp_stats.txt"
+python3 -m ofdmlab.phase2.golden_2_6 --stats "$OUT/cpp_stats.txt"
 stats=$?
 
 echo

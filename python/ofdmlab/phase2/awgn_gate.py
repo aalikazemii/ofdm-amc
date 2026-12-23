@@ -1,7 +1,7 @@
 """Activity 2.8: compare the AWGN sweeps of ofdm_sim with theory (AC-4, gate item G3).
 
 Usage, from the main folder:
-    PYTHONPATH=python python3 -m ofdmlab.awgn_gate results/dp2 configs/awgn_qpsk.json ...
+    PYTHONPATH=python python3 -m ofdmlab.phase2.awgn_gate results/dp2 configs/awgn_qpsk.json ...
 
 Only the Python standard library is needed. Exit code: 0 = passed, 1 = failed.
 """
@@ -11,8 +11,8 @@ import json
 import math
 import os
 
-from .awgn import equivalent_snr, theory_ber, theory_ber_by_levels
-from .simulation import COLUMNS
+from ..awgn import equivalent_snr, theory_ber, theory_ber_by_levels
+from ..simulation import COLUMNS
 
 LIMIT_DB = 0.2
 NAMES = {4: "QPSK", 16: "16-QAM", 64: "64-QAM"}

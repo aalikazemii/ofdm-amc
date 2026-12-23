@@ -1,9 +1,9 @@
 """Reference data for activity 2.3 (OFDM transmitter).
 
 Usage, from the folder python/:
-    python3 -m ofdmlab.golden_2_3 --json ../tests/golden/ofdm_tx.json    write inputs and expected values
-    python3 -m ofdmlab.golden_2_3 --check ../tests/golden/ofdm_tx.json   compare a golden file with this code
-    python3 -m ofdmlab.golden_2_3 --text python.txt                      write the comparison format
+    python3 -m ofdmlab.phase2.golden_2_3 --json ../tests/golden/ofdm_tx.json    write inputs and expected values
+    python3 -m ofdmlab.phase2.golden_2_3 --check ../tests/golden/ofdm_tx.json   compare a golden file with this code
+    python3 -m ofdmlab.phase2.golden_2_3 --text python.txt                      write the comparison format
 
 Only the Python standard library is needed.
 """
@@ -11,10 +11,10 @@ import argparse
 import json
 import math
 
-from .bit_source import build_frame
-from .ofdm_tx import Layout, build_grid, inverse_dft, modulate, pilots
-from .qam import BITS_PER_SYMBOL, modulate as qam_modulate
-from .rng import random_bits
+from ..bit_source import build_frame
+from ..ofdm_tx import Layout, build_grid, inverse_dft, modulate, pilots
+from ..qam import BITS_PER_SYMBOL, modulate as qam_modulate
+from ..rng import random_bits
 
 FIELDS = ("n_fft", "n_active", "n_cp", "n_symbols", "pilot_spacing")
 DEFAULT = (256, 200, 18, 14, 8)

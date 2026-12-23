@@ -1,8 +1,8 @@
 """Reference data for activity 2.1 (bit source, packets, CRC-16).
 
 Usage, from the folder python/:
-    python3 -m ofdmlab.golden_2_1 --json ../tests/golden/crc.json    write inputs and expected values
-    python3 -m ofdmlab.golden_2_1 --text python.txt                  write the values in the comparison format
+    python3 -m ofdmlab.phase2.golden_2_1 --json ../tests/golden/crc.json    write inputs and expected values
+    python3 -m ofdmlab.phase2.golden_2_1 --text python.txt                  write the values in the comparison format
 
 Only the Python standard library is needed.
 """
@@ -10,8 +10,8 @@ import argparse
 import binascii
 import json
 
-from .bit_source import build_frame, count_errors, crc16, packets_and_padding
-from .rng import Mt19937_64, random_bits
+from ..bit_source import build_frame, count_errors, crc16, packets_and_padding
+from ..rng import Mt19937_64, random_bits
 
 BASE_SEED = 20261215
 COUNT_KEYS = ("bits", "bit_errors", "packets", "packet_errors", "crc_failures", "good_payload_bits")

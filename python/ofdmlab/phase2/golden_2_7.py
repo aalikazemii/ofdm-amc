@@ -1,8 +1,8 @@
 """Reference for activity 2.7 (main loop, metrics, result files).
 
 Usage, from the folder python/:
-    python3 -m ofdmlab.golden_2_7 --write ../tests/golden/run_results.json CONFIG.json ...
-    python3 -m ofdmlab.golden_2_7 --compare RESULT_FOLDER --golden ../tests/golden/run_results.json CONFIG.json ...
+    python3 -m ofdmlab.phase2.golden_2_7 --write ../tests/golden/run_results.json CONFIG.json ...
+    python3 -m ofdmlab.phase2.golden_2_7 --compare RESULT_FOLDER --golden ../tests/golden/run_results.json CONFIG.json ...
 
 Only the Python standard library is needed.
 """
@@ -11,7 +11,7 @@ import csv
 import json
 import os
 
-from .simulation import COLUMNS, COUNTERS, simulate, wilson
+from ..simulation import COLUMNS, COUNTERS, simulate, wilson
 
 LIMIT = 1e-9
 RUN_KEYS = ("config", "program_version", "compiler", "start_time", "duration_s", "frames", "frames_per_second")

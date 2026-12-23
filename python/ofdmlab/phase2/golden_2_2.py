@@ -1,8 +1,8 @@
 """Reference data for activity 2.2 (mapper and demapper).
 
 Usage, from the folder python/:
-    python3 -m ofdmlab.golden_2_2 --json ../tests/golden/qam.json    write inputs and expected values
-    python3 -m ofdmlab.golden_2_2 --text python.txt                  write the values in the comparison format
+    python3 -m ofdmlab.phase2.golden_2_2 --json ../tests/golden/qam.json    write inputs and expected values
+    python3 -m ofdmlab.phase2.golden_2_2 --text python.txt                  write the values in the comparison format
 
 Only the Python standard library is needed.
 """
@@ -10,9 +10,9 @@ import argparse
 import json
 import math
 
-from .bit_source import build_frame
-from .qam import BITS_PER_SYMBOL, ENERGY, constellation, decide, modulate
-from .rng import Mt19937_64, random_bits
+from ..bit_source import build_frame
+from ..qam import BITS_PER_SYMBOL, ENERGY, constellation, decide, modulate
+from ..rng import Mt19937_64, random_bits
 
 NAMES = {4: "qpsk", 16: "16qam", 64: "64qam"}
 

@@ -2,8 +2,9 @@
 # mutation_test.sh -- deliberately break one line at a time and check that the test suite notices.
 # Each mutant: apply one edit, rebuild the release preset, run ctest, expect >= 1 failing test,
 # then restore the file with git. A mutant whose pattern is not found is reported as SKIP.
-# Usage (from the repository root, with a clean working tree):  bash mutation_test.sh
+# Usage (from any directory, with a clean working tree):  bash scripts/phase1/mutation_test.sh
 set -uo pipefail
+cd "$(dirname "$0")/../.." || exit 2
 
 if ! git diff --quiet || ! git diff --cached --quiet; then
   echo "Working tree has uncommitted changes; commit or stash them first." >&2; exit 2
