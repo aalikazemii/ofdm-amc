@@ -115,7 +115,6 @@ Exit codes: `0` success, `1` configuration error (`configuration error: ...`) or
 | `docs/plan/phase2/` | Phase 2 activity prompts and repository cleanup task brief |
 | `docs/archive/phase1/` | Superseded Phase 1 completion report, Phase 1 records and exploratory visualization script |
 | `docs/archive/phase2/` | Superseded draft Phase 2 plan |
-| `docs/learn/` | Study guide to the Phase 1 codebase |
 | `cmake/Dependencies.cmake` | Pinned FetchContent dependencies with SHA256 hashes |
 | `cmake/RunAndCheck.cmake` | Generic CLI test checker (exit code and output) |
 | `scripts/check_all.sh` | Configure, build and test all presets |

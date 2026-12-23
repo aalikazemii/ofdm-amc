@@ -502,3 +502,12 @@ Mutation testing asks: if a single line is changed to a plausible bug, does a te
 4. **Truncate PDP delays instead of rounding.** In `src/channel/pdp.cpp:52`, replace `static_cast<int>(std::lround(tauS * fsHz))` with `static_cast<int>(tauS * fsHz)`. For EPA at 3.84 MHz, `190 ns → 0.7296` truncates to 0 instead of rounding to 1, so delay 1 disappears and its power merges into delay 0: `Pdp.EpaGolden` fails first on the exact delays check `pdp.delays == {0,1,2}` (actual `{0,2}`) and would also fail the powers. Other PDP goldens with fractional sample delays fail similarly. This shows why convention C9 (`std::lround`) is locked by tests.
 
 5. **Double the CAWGN component variance.** In `include/ofdm/core/rng.hpp:40`, change `const double s = std::sqrt(variance / 2.0);` to `const double s = std::sqrt(variance);`. Each real/imag component then has variance `variance` (total `2*variance`). `Rng.ComplexNoiseStatistics` fails: `meanNorm` is about `0.5` instead of `0.25` (outside 1% of 0.25), `varRe`/`varIm` are about `0.25` instead of `0.125`, and the mean-square/circular-symmetry check is unaffected in expectation but the variance checks fail decisively. Determinism/independence tests still pass because they don't check amplitude, which is why the statistical test exists.
+
+## Tests added in activity 2.8
+
+| Test | What it checks |
+|---|---|
+| `cli_validate_awgn_qpsk` | `--validate-only` accepts `configs/awgn_qpsk.json` (exit code 0) |
+| `cli_validate_awgn_16qam` | `--validate-only` accepts `configs/awgn_16qam.json` (exit code 0) |
+| `cli_validate_awgn_64qam` | `--validate-only` accepts `configs/awgn_64qam.json` (exit code 0) |
+| `cli_run_progress` | A short run ends with exit code 0 and the progress output shows the SNR in the correct format |

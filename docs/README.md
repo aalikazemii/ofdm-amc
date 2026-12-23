@@ -29,8 +29,7 @@
 | `docs/archive/phase1/PROJECT_FILES.md` | Repository file inventory | Phase 1 (archived) |
 | `docs/archive/phase1/signal_flow.py` | Exploratory Phase 1 signal-flow visualization script | Archived |
 | `docs/archive/phase2/PHASE2_PLAN.md` | Superseded draft Phase 2 implementation plan | Draft (superseded, archived) |
-| `docs/learn/00_README.md`–`docs/learn/10_exercises.md` | Study guide to the Phase 1 codebase | Phase 1 |
-| `docs/learn/examples/` | Standalone C++ examples accompanying the study guide | Phase 1 |
+| `docs/tests.md` | List and explanation of all tests; checked by `scripts/validate_tests.py` | All |
 
 ## Old and new paths
 
