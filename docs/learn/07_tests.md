@@ -329,6 +329,32 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `Loopback.Qam64` | 1000 default-config frames: 14,560,000 counted bits | AC-3, `[OFDM-3]`, `[MAP-2]`, `[MET-1]` | zero errors |
 | `Loopback.DemoConfiguration` | 100 demo-config frames for each of QPSK, 16-QAM and 64-QAM (104,000 / 208,000 / 312,000 counted bits) | AC-3, `[OFDM-3]`, `[MAP-2]`, `[MET-1]` | zero errors |
 
+### `tests/test_awgn.cpp` — `AwgnChannel` suite, 5 tests (activity 2.5)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `AwgnChannel.OutputEqualsInput` | `apply` copies every sample of a 300-sample input to the output, replacing old output values | `[CH-4]`, `[CH-5]` | exact equality |
+| `AwgnChannel.FrequencyResponseIsOne` | `frequencyResponse` sets all 256 values to exactly `1 + 0j` | `[CH-4]` | exact equality |
+| `AwgnChannel.NoDelay` | `maxDelay()` is 0 | `[CH-5]` | exact integer |
+| `AwgnChannel.DrawsNoRandomNumbers` | after `advanceFrame`, the generator gives the same 512 bits as an unused generator with the same seed/stream | `[CH-4]`, `[CH-5]`, C5 | exact bits |
+| `AwgnChannel.WrongSizesThrow` | `apply` throws `std::invalid_argument` when either input or output differs in size | API precondition | exception type only |
+
+### `tests/test_awgn.cpp` — `Awgn` suite, 11 tests (activity 2.5)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `Awgn.NoiseVarianceFormula` | `noiseVarianceFromSnrDb` at 0, 10, 20 and 3 dB gives 1, 0.1, 0.01 and 0.501187 | `[SNR-1]` | relative error `< 1e-6` |
+| `Awgn.NoisePowerOnAllBins` | 200 noise-only frames with `sigma^2=0.1` through `demodulate`; average `|W|^2` on data, pilot and null bins | `[CH-4]`, `[SNR-1]`, C2, C3 | each average within 2% of `sigma^2` |
+| `Awgn.NoiseIsSplitEqually` | same noise data: real and imaginary variances and their covariance on data bins | C3, C5 | `sigma^2/2` within 2%; `|E[re*im]| < 0.01 sigma^2` |
+| `Awgn.NoiseDoesNotDependOnTheSignal` | same generator state gives the same noise for a zero input and an OFDM signal (`received - sent`) | `[CH-4]`, `[SNR-1]`, C5 | absolute error `< 1e-12` |
+| `Awgn.EfficiencyEta` | `derive()` efficiency of the default configuration | `[MET-2]`, `[MET-3]` | absolute error `< 1e-12` from `0.8175182481751825` |
+| `Awgn.GoodputWithoutErrors` | 10 noiseless frames for QPSK, 16-QAM and 64-QAM; `LinkMetrics` goodput and spectral efficiency versus `derive()` peaks | `[MET-2]`, `[MET-3]` | relative error `< 1e-12` |
+| `Awgn.SameSeedSameErrors` | two 5-frame, 8 dB QPSK runs with the same seed/stream report identical error counters | C10 | exact integers |
+| `Awgn.BerQpsk8dB` | 200 default-config frames at 8 dB, QPSK (theory `6.004e-3`) | `[SNR-1]`, `[MET-1]`, C5 | BER in `[5.08e-3, 7.05e-3]` |
+| `Awgn.BerQam16At15dB` | 200 default-config frames at 15 dB, 16-QAM (theory `4.465e-3`) | `[SNR-1]`, `[MET-1]`, C5 | BER in `[3.78e-3, 5.24e-3]` |
+| `Awgn.BerQam64At21dB` | 200 default-config frames at 21 dB, 64-QAM (theory `4.185e-3`) | `[SNR-1]`, `[MET-1]`, C5 | BER in `[3.57e-3, 4.88e-3]` |
+| `Awgn.GoldenData` | lists `variances`, `noise`, `overhead` and `frames` in `tests/golden/awgn.json` | `[CH-4]`, `[CH-5]`, `[SNR-1]`, `[MET-2]`, `[MET-3]` | numbers relative error `< 1e-9`; frame error counts exact |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
