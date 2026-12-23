@@ -17,6 +17,23 @@ endif()
 
 include(cmake/Dependencies.cmake)
 
+find_package(Git QUIET)
+set(OFDM_PROGRAM_VERSION "unknown")
+if(GIT_FOUND)
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" describe --always --dirty --tags
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        RESULT_VARIABLE _git_describe_result
+        OUTPUT_VARIABLE _git_describe_output
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+    )
+    if(_git_describe_result EQUAL 0 AND NOT _git_describe_output STREQUAL "")
+        set(OFDM_PROGRAM_VERSION "${_git_describe_output}")
+    endif()
+endif()
+set(OFDM_COMPILER "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
+
 # Warnings are applied to project targets only, never to third-party code.
 add_library(ofdm_warnings INTERFACE)
 target_compile_options(ofdm_warnings INTERFACE
@@ -49,8 +66,14 @@ add_library(ofdm_core STATIC
     src/channel/awgn_channel.cpp
     src/channel/tdl_channel.cpp
     src/sim/link_simulator.cpp
+    src/sim/monte_carlo_runner.cpp
+    src/sim/result_writer.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(ofdm_core PRIVATE
+    "OFDM_PROGRAM_VERSION=\"${OFDM_PROGRAM_VERSION}\""
+    "OFDM_COMPILER=\"${OFDM_COMPILER}\""
+)
 target_link_libraries(ofdm_core
     PUBLIC nlohmann_json::nlohmann_json
     PRIVATE pocketfft ofdm_warnings
@@ -83,6 +106,9 @@ if(OFDM_BUILD_TESTS)
         tests/test_ofdm_rx.cpp
         tests/test_awgn.cpp
         tests/test_tdl.cpp
+        tests/test_run_point.cpp
+        tests/test_monte_carlo_runner.cpp
+        tests/test_result_writer.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
@@ -113,8 +139,13 @@ if(OFDM_BUILD_TESTS)
     function(ofdm_cli_test name)
       cmake_parse_arguments(A "" "EXIT;STDOUT_REGEX;STDERR_REGEX;STDOUT_FILE" "ARGS" ${ARGN})
       list(JOIN A_ARGS "|" joined)
+      if(DEFINED OFDM_CLI_WORKDIR)
+        set(cli_workdir "${OFDM_CLI_WORKDIR}")
+      else()
+        set(cli_workdir "${CMAKE_CURRENT_SOURCE_DIR}")
+      endif()
       set(defs "-DEXE=$<TARGET_FILE:ofdm_sim>" "-DEXPECT_EXIT=${A_EXIT}" "-DARGS=${joined}"
-               "-DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}")
+               "-DWORKDIR=${cli_workdir}")
       foreach(k STDOUT_REGEX STDERR_REGEX STDOUT_FILE)
         if(DEFINED A_${k})
           list(APPEND defs "-D${k}=${A_${k}}")
@@ -154,4 +185,15 @@ if(OFDM_BUILD_TESTS)
     ofdm_cli_test(cli_help EXIT 0
         ARGS --help
         STDOUT_REGEX "--config")
+    set(OFDM_CLI_WORKDIR ${CMAKE_CURRENT_BINARY_DIR})
+    ofdm_cli_test(cli_run_small EXIT 0
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_demo_16qam_clean.json
+        STDOUT_REGEX "run_demo_16qam_clean\\.csv")
+    ofdm_cli_test(cli_run_not_available EXIT 1
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/configs/default.json
+        STDERR_REGEX "channel\\.type")
+    ofdm_cli_test(cli_run_bad_output EXIT 1
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_bad_output.json
+        STDERR_REGEX "output error")
+    unset(OFDM_CLI_WORKDIR)
 endif()

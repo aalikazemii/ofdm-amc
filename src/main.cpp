@@ -1,11 +1,19 @@
-// ofdm_sim command-line interface (--describe / --validate-only). Spec: section 6.8, 9.3.
+// ofdm_sim command-line interface (--describe / --validate-only / simulation run). Spec: section 6.8, 9.3.
+#include <chrono>
+#include <cstddef>
+#include <ctime>
 #include <iomanip>
 #include <iostream>
+#include <sstream>
+#include <stdexcept>
 #include <string>
+#include <vector>
 
 #include <CLI/CLI.hpp>
 
 #include "ofdm/core/config.hpp"
+#include "ofdm/sim/monte_carlo_runner.hpp"
+#include "ofdm/sim/result_writer.hpp"
 
 namespace {
 
@@ -43,6 +51,15 @@ void printDescribe(const ofdm::SimConfig& cfg) {
     }
 }
 
+std::string utcNow() {
+    const std::time_t now = std::time(nullptr);
+    std::tm utc{};
+    gmtime_r(&now, &utc);
+    std::ostringstream out;
+    out << std::put_time(&utc, "%Y-%m-%dT%H:%M:%SZ");
+    return out.str();
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -75,11 +92,37 @@ int main(int argc, char** argv) {
             std::cout << "OK: " << cfg->profile << '\n';
             return 0;
         }
-        printDescribe(*cfg);
-        if (!describe) std::cout << "(simulation engine: Phase 2, WBS 2.7)\n";
+        if (describe) {
+            printDescribe(*cfg);
+            return 0;
+        }
+
+        // Check the supported blocks and open the output files before simulating.
+        const ofdm::MonteCarloRunner runner(cfg);
+        ofdm::ResultWriter writer(*cfg);
+
+        const std::string startTimeUtc = utcNow();
+        const auto started = std::chrono::steady_clock::now();
+        std::size_t pointNumber = 0;
+        const std::vector<ofdm::PointResult> results = runner.run([&](const ofdm::PointResult& point) {
+            writer.addPoint(point);
+            ++pointNumber;
+            std::cerr << '[' << pointNumber << '/' << runner.pointCount() << "] SNR " << point.snrDb
+                      << " dB: " << point.metrics.frames << " frames, BER " << std::scientific
+                      << std::setprecision(2) << point.metrics.ber() << ", PER " << point.metrics.per()
+                      << '\n';
+        });
+        (void)results;
+        const double durationSeconds =
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+        writer.writeRunInfo(durationSeconds, startTimeUtc);
+        std::cout << writer.csvPath().string() << '\n';
         return 0;
     } catch (const ofdm::ConfigError& e) {
         std::cerr << "configuration error: " << e.what() << '\n';
+        return 1;
+    } catch (const std::runtime_error& e) {
+        std::cerr << "output error: " << e.what() << '\n';
         return 1;
     }
 }

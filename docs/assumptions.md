@@ -77,3 +77,4 @@ A-13 Uncoded packets on EVA reach PER <= 10 % only at very high SNR (about 34 dB
 | 5 | - | Baseline | Design Freeze (DP2) | - |
 | 5 | assumptions.md | Added C1/C4/C8, SNR axis, channel and LA sections, A-13; reworded EVA statement | Phase 1 closeout review | Documentation only; no value or rule changed |
 | 2026-12-22 | docs | Specification Rev. 1.3, Phase 1 completion report Rev. 2.0 and planning package Rev. 1.0 added; old report archived under `docs/archive/phase1`; no change to interfaces, parameters or equations | Phase 1 documentation finalization | Documentation only |
+| 2026-12-23 | src/main.cpp | Removed the old CLI note `(simulation engine: Phase 2, WBS 2.7)`; `ofdm_sim --config FILE` without `--describe` or `--validate-only` now runs the simulation and writes the CSV and JSON result files | Activity 2.7 planned CLI change | CLI output and default run behaviour only; no convention, parameter or equation changed |
