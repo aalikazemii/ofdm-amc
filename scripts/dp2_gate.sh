@@ -16,12 +16,12 @@ if [ -n "$(git status --porcelain)" ]; then
     exit 2
 fi
 
-LINES=()
+ITEMS=()
 bad=0
 item() {   # number, text, exit code, evidence
     local word=PASS
     [ "$3" -eq 0 ] || { word=FAIL; bad=1; }
-    LINES+=("$(printf '%-4s%-60s%-6s%s' "$1" "$2" "$word" "$4")")
+    ITEMS+=("$(printf '%-4s%-60s%-6s%s' "$1" "$2" "$word" "$4")")
     echo "$1: $word"
 }
 tests() {  # name of the log, pattern, smallest number of tests
@@ -83,7 +83,7 @@ item G9 "Runtime measured; version of the program recorded" $? "${rate:-see g9_l
     echo "Commit $version, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo
     printf '%-4s%-60s%-6s%s\n' "" "Criterion" "" "Evidence"
-    printf '%s\n' "${LINES[@]}"
+    printf '%s\n' "${ITEMS[@]}"
     echo
     if [ "$bad" -eq 0 ]; then echo "DP2: PASSED"; else echo "DP2: FAILED - Phase 3 must not start"; fi
 } | tee "$OUT/dp2_checklist.txt"
