@@ -405,6 +405,17 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `RunPoint.ReceiverBlocksGetTheRightData` | test stages check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position | `[MC-1]`, `[GRID-3]` data ordering | exact equality on every data RE |
 | `RunPoint.Placeholders` | ideal channel estimator writes 1, genie noise returns its constructor variance, identity equalizer copies `Y` and sets `postSnr=1/noiseVar`, CQI throws `std::logic_error`, fixed policy returns the configured modulation | section 4 Phase 2 placeholder contract | exact equality / exception type |
 
+### `tests/test_monte_carlo_runner.cpp` — `MonteCarloRunner` suite, 6 tests (activity 2.7)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `MonteCarloRunner.GoldenData` | the four configurations of `tests/golden/run_results.json` (`tests/golden/run/<name>.json`): every counter and usage value exact, `snr_db`, `ber`, `per`, `goodput_bps` and `spectral_efficiency` against the golden file | C10, `[MC-1]`, `[MET-1..3]` | integer fields exact; decimal fields relative error `< 1e-9` |
+| `MonteCarloRunner.OrderDoesNotMatter` | running the points of `run_demo_qpsk.json` in reverse index order gives the same `PointResult` as `run()` | C10 per-point stream, `[MC-1]` | all counters and decimals exact equality |
+| `MonteCarloRunner.CallsBackAfterEachPoint` | `run(onPoint)` invokes the callback once per point, in SNR order | `MonteCarloRunner::run` contract | exact count and SNR equality |
+| `MonteCarloRunner.RejectsMissingBlocks` | each unsupported Phase 3 value (`channel.type=tdl`, `link_adaptation.policy=threshold`, `receiver.estimator=ls_linear`, `receiver.equalizer=mmse`, `receiver.noise_variance=null_bins`) and `configs/default.json` raise `ConfigError` naming the key and value; check order puts `channel.type` first | section 5.1 supported-block gate | substring match on key and value; exception type only |
+| `MonteCarloRunner.IndexOutOfRangeThrows` | `runPoint(pointCount())` and a larger index throw `std::out_of_range` | `MonteCarloRunner::runPoint` precondition | exception type only |
+| `MonteCarloRunner.NullConfigThrows` | a null `ConfigPtr` throws `std::invalid_argument` | `MonteCarloRunner` precondition | exception type only |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).

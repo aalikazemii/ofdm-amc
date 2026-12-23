@@ -49,6 +49,7 @@ add_library(ofdm_core STATIC
     src/channel/awgn_channel.cpp
     src/channel/tdl_channel.cpp
     src/sim/link_simulator.cpp
+    src/sim/monte_carlo_runner.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(ofdm_core
@@ -84,6 +85,7 @@ if(OFDM_BUILD_TESTS)
         tests/test_awgn.cpp
         tests/test_tdl.cpp
         tests/test_run_point.cpp
+        tests/test_monte_carlo_runner.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
