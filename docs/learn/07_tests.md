@@ -409,12 +409,25 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 
 | CTest name | What it checks | Rule protected | Tolerance and why |
 |---|---|---|---|
-| `MonteCarloRunner.GoldenData` | the four configurations of `tests/golden/run_results.json` (`tests/golden/run/<name>.json`): every counter and usage value exact, `snr_db`, `ber`, `per`, `goodput_bps` and `spectral_efficiency` against the golden file | C10, `[MC-1]`, `[MET-1..3]` | integer fields exact; decimal fields relative error `< 1e-9` |
+| `MonteCarloRunner.GoldenData` | the four configurations of `tests/golden/run_results.json` (`tests/golden/run/<name>.json`): every counter and usage value exact, `snr_db`, `ber`, `per`, `goodput_bps`, `spectral_efficiency` and the two Wilson bounds against the golden file | C10, `[MC-1]`, `[MET-1..3]` | integer fields exact; decimal fields relative error `< 1e-9` |
 | `MonteCarloRunner.OrderDoesNotMatter` | running the points of `run_demo_qpsk.json` in reverse index order gives the same `PointResult` as `run()` | C10 per-point stream, `[MC-1]` | all counters and decimals exact equality |
 | `MonteCarloRunner.CallsBackAfterEachPoint` | `run(onPoint)` invokes the callback once per point, in SNR order | `MonteCarloRunner::run` contract | exact count and SNR equality |
 | `MonteCarloRunner.RejectsMissingBlocks` | each unsupported Phase 3 value (`channel.type=tdl`, `link_adaptation.policy=threshold`, `receiver.estimator=ls_linear`, `receiver.equalizer=mmse`, `receiver.noise_variance=null_bins`) and `configs/default.json` raise `ConfigError` naming the key and value; check order puts `channel.type` first | section 5.1 supported-block gate | substring match on key and value; exception type only |
 | `MonteCarloRunner.IndexOutOfRangeThrows` | `runPoint(pointCount())` and a larger index throw `std::out_of_range` | `MonteCarloRunner::runPoint` precondition | exception type only |
 | `MonteCarloRunner.NullConfigThrows` | a null `ConfigPtr` throws `std::invalid_argument` | `MonteCarloRunner` precondition | exception type only |
+
+### `tests/test_result_writer.cpp` — `ResultWriter` suite, 8 tests (activity 2.7)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `ResultWriter.Wilson` | 30/1000 gives low/high near 0.021094/0.042504; 0/1000 gives exact low 0 and high near 0.003827; 1000/1000 gives high exactly 1; 0/0 gives 0 and 1; negative errors/trials and errors > trials throw `std::invalid_argument` | `[MC-2]`, `[MET-1]` | `1e-6` absolute for the two rounded 6-decimal reference bounds; exact equality for boundary 0/1 values; exception type only |
+| `ResultWriter.HeaderAndRows` | header line equals the 16-column header of section 5.2, every line has 16 comma-separated fields, line endings are `\n` only, and the file ends with a newline | `[MET-1..3]` CSV contract | exact string equality and exact field counts |
+| `ResultWriter.NumbersReadBackExactly` | 7 decimal columns (`snr_db`, `ber`, `per`, `per_ci_low`, `per_ci_high`, `goodput_bps`, `spectral_efficiency`) parsed with `std::from_chars` equal the original computed doubles bit for bit for two points | shortest round-trip decimal requirement | `std::bit_cast` equality of the 64-bit patterns |
+| `ResultWriter.SameResultsSameBytes` | two writers in different folders given the same three points at the same profile produce byte-identical CSV files | deterministic output, no timestamp/version in CSV | exact string equality |
+| `ResultWriter.RunInfo` | `<profile>_run.json` contains `config`, `program_version`, `compiler`, `start_time`, `duration_s`, `frames`, `frames_per_second`; values match the passed start/duration, two points sum to 12 frames and 6 frames/s; `configFromJson` accepts `config` and round-trips to the same JSON | section 5.2 run-info schema | exact key set/values, `EXPECT_DOUBLE_EQ` for 2.0/6.0 |
+| `ResultWriter.CreatesTheFolder` | a folder two missing levels deep is created and `<profile>.csv` exists at `csvPath()` | section 5.2 output folder creation | filesystem existence checks |
+| `ResultWriter.UnwritableFolderThrows` | `/dev/null/x` raises `std::runtime_error` whose message contains the path | section 5.2 error path | exception type and substring match |
+| `ResultWriter.BadProfileNameThrows` | profiles `a/b`, empty, `..`, `.hidden` and `bad name` raise `ConfigError` and do not create the output folder | section 5.2 profile filename validation | exception type only, folder must still be absent |
 
 ## 7.4 The 11 CLI tests and their expected exit codes
 

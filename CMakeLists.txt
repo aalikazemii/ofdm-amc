@@ -17,6 +17,23 @@ endif()
 
 include(cmake/Dependencies.cmake)
 
+find_package(Git QUIET)
+set(OFDM_PROGRAM_VERSION "unknown")
+if(GIT_FOUND)
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" describe --always --dirty --tags
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        RESULT_VARIABLE _git_describe_result
+        OUTPUT_VARIABLE _git_describe_output
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+    )
+    if(_git_describe_result EQUAL 0 AND NOT _git_describe_output STREQUAL "")
+        set(OFDM_PROGRAM_VERSION "${_git_describe_output}")
+    endif()
+endif()
+set(OFDM_COMPILER "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
+
 # Warnings are applied to project targets only, never to third-party code.
 add_library(ofdm_warnings INTERFACE)
 target_compile_options(ofdm_warnings INTERFACE
@@ -50,8 +67,13 @@ add_library(ofdm_core STATIC
     src/channel/tdl_channel.cpp
     src/sim/link_simulator.cpp
     src/sim/monte_carlo_runner.cpp
+    src/sim/result_writer.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(ofdm_core PRIVATE
+    "OFDM_PROGRAM_VERSION=\"${OFDM_PROGRAM_VERSION}\""
+    "OFDM_COMPILER=\"${OFDM_COMPILER}\""
+)
 target_link_libraries(ofdm_core
     PUBLIC nlohmann_json::nlohmann_json
     PRIVATE pocketfft ofdm_warnings
@@ -86,6 +108,7 @@ if(OFDM_BUILD_TESTS)
         tests/test_tdl.cpp
         tests/test_run_point.cpp
         tests/test_monte_carlo_runner.cpp
+        tests/test_result_writer.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE

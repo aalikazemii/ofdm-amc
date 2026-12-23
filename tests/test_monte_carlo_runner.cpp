@@ -21,6 +21,7 @@
 #include "ofdm/sim/link_simulator.hpp"
 #include "ofdm/sim/metrics.hpp"
 #include "ofdm/sim/monte_carlo_runner.hpp"
+#include "ofdm/sim/result_writer.hpp"
 
 namespace ofdm {
 namespace {
@@ -97,6 +98,9 @@ TEST(MonteCarloRunner, GoldenData) {
             expectRelative(actual.metrics.spectralEfficiency(derived.tFrameS, derived.occupiedBwHz),
                            expected.at("spectral_efficiency").get<double>(), 1e-9,
                            label + " spectral_efficiency");
+            const Interval interval = wilsonInterval(actual.metrics.packetErrors, actual.metrics.packets);
+            expectRelative(interval.low, expected.at("per_ci_low").get<double>(), 1e-9, label + " per_ci_low");
+            expectRelative(interval.high, expected.at("per_ci_high").get<double>(), 1e-9, label + " per_ci_high");
         }
     }
 }
