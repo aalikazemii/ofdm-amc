@@ -18,6 +18,7 @@
 | `docs/plan/PHASE2_ACTIVITY_2_3_PROMPT.md` | Activity 2.3 task brief: OFDM transmitter | Phase 2, WBS 2.3 |
 | `docs/plan/PHASE2_ACTIVITY_2_4_PROMPT.md` | Activity 2.4 task brief: OFDM receiver, data extraction and ideal-channel loop-back | Phase 2, WBS 2.4 |
 | `docs/plan/PHASE2_ACTIVITY_2_5_PROMPT.md` | Activity 2.5 task brief: AWGN channel, SNR convention and overhead | Phase 2, WBS 2.5 |
+| `docs/plan/PHASE2_ACTIVITY_2_6_PROMPT.md` | Activity 2.6 task brief: fading channel (TDL), statistics and noise-free fading loop-back | Phase 2, WBS 2.6 |
 | `docs/reports/OFDM_Phase1_Completion_Report_Rev2.tex` | Phase 1 completion report, LaTeX source | Rev. 2.0 |
 | `docs/reports/OFDM_Phase1_Completion_Report_Rev2.pdf` | Phase 1 completion report, compiled PDF | Rev. 2.0 |
 | `docs/archive/phase1/phase1_completion.tex` | Superseded Phase 1 completion report, LaTeX source | Rev. 1.0 (archived) |

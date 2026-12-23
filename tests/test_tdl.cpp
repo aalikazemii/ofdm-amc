@@ -17,6 +17,7 @@
 
 #include "ofdm/channel/pdp.hpp"
 #include "ofdm/channel/tdl_channel.hpp"
+#include "ofdm/core/config.hpp"
 #include "ofdm/core/rng.hpp"
 #include "ofdm/core/types.hpp"
 #include "ofdm/phy/bit_source.hpp"
@@ -24,6 +25,7 @@
 #include "ofdm/phy/ofdm_demodulator.hpp"
 #include "ofdm/phy/ofdm_modulator.hpp"
 #include "ofdm/phy/qam_modulator.hpp"
+#include "ofdm/sim/metrics.hpp"
 
 namespace ofdm {
 namespace {
@@ -467,6 +469,242 @@ TEST(TdlChannel, GoldenData) {
         expectGoldenCounts(lastResult, entry.at("counts"), name);
     }
     EXPECT_GT(casesChecked, 0u);
+}
+
+void sampleGains(const TdlChannel& channel, const PowerDelayProfile& pdp, std::span<const cf64> impulse,
+                 std::span<cf64> output, std::span<cf64> gains) {
+    channel.apply(impulse, output);
+    for (std::size_t l = 0; l < pdp.delays.size(); ++l) {
+        gains[l] = output[static_cast<std::size_t>(pdp.delays[l])];
+    }
+}
+
+LinkMetrics runFadingLoopback(const FrameLayout& layout, const PacketParams& packet, const PowerDelayProfile& pdp,
+                              double rho, Modulation modulation, std::size_t frameCount, std::uint64_t seed,
+                              std::uint64_t stream) {
+    TdlChannel channel(pdp, rho);
+    const OfdmModulator tx(layout);
+    const OfdmDemodulator rx(layout);
+    const BitSource source(packet);
+    const QamModulator qam(modulation);
+    Rng rng(seed, stream);
+
+    const auto nFft = static_cast<std::size_t>(layout.nFft());
+    const auto nSymbols = static_cast<std::size_t>(layout.nSymbols());
+    const auto dataCount = static_cast<std::size_t>(layout.dataRePerFrame());
+    const auto frameBits = dataCount * static_cast<std::size_t>(bitsPerSymbol(modulation));
+    const auto gridCount = nSymbols * nFft;
+    const auto timeCount = static_cast<std::size_t>(layout.samplesPerFrame());
+
+    Bits sent(frameBits, 0);
+    Bits decided(frameBits, 0);
+    CVec dataTx(dataCount, cf64{0.0, 0.0});
+    CVec dataRx(dataCount, cf64{0.0, 0.0});
+    CVec gridTx(gridCount, cf64{0.0, 0.0});
+    CVec gridRx(gridCount, cf64{0.0, 0.0});
+    CVec time(timeCount, cf64{0.0, 0.0});
+    CVec received(timeCount, cf64{0.0, 0.0});
+    CVec H(nFft, cf64{0.0, 0.0});
+
+    LinkMetrics metrics;
+    for (std::size_t frame = 0; frame < frameCount; ++frame) {
+        channel.advanceFrame(rng);
+        source.fillFrame(rng, sent);
+        qam.map(sent, dataTx);
+        tx.buildGrid(dataTx, gridTx);
+        tx.modulate(gridTx, time);
+        channel.apply(time, received);
+        rx.demodulate(received, gridRx);
+        extractData(layout, gridRx, dataRx);
+        channel.frequencyResponse(H);
+        divideDataByChannel(layout, dataRx, H);
+        qam.demapHard(dataRx, decided);
+        metrics.add(source.countErrors(sent, decided, modulation));
+    }
+    return metrics;
+}
+
+TEST(TdlChannel, AverageGain) {
+    const PowerDelayProfile profiles[] = {profileByName("EPA"), profileByName("EVA")};
+    const std::uint64_t streams[] = {200, 201};
+    const char* names[] = {"EPA", "EVA"};
+    constexpr std::size_t kFrames = 100000;
+    constexpr std::size_t kN = 16;
+    for (std::size_t p = 0; p < 2; ++p) {
+        TdlChannel channel(profiles[p], 0.0);
+        Rng rng(20261215, streams[p]);
+        CVec H(kN, cf64{0.0, 0.0});
+        std::vector<double> sum(kN, 0.0);
+        for (std::size_t frame = 0; frame < kFrames; ++frame) {
+            channel.advanceFrame(rng);
+            channel.frequencyResponse(H);
+            for (std::size_t k = 0; k < kN; ++k) sum[k] += std::norm(H[k]);
+        }
+        for (std::size_t k = 0; k < kN; ++k) {
+            const double average = sum[k] / static_cast<double>(kFrames);
+            EXPECT_LE(std::abs(average - 1.0), 0.02) << names[p] << " bin " << k << " average=" << average;
+        }
+    }
+}
+
+TEST(TdlChannel, PathPowers) {
+    const PowerDelayProfile profiles[] = {profileByName("EPA"), profileByName("EVA")};
+    const std::uint64_t streams[] = {200, 201};
+    const char* names[] = {"EPA", "EVA"};
+    constexpr std::size_t kFrames = 100000;
+    for (std::size_t p = 0; p < 2; ++p) {
+        const PowerDelayProfile& pdp = profiles[p];
+        TdlChannel channel(pdp, 0.0);
+        Rng rng(20261215, streams[p]);
+        CVec impulse(static_cast<std::size_t>(channel.maxDelay()) + 1, cf64{0.0, 0.0});
+        impulse[0] = cf64{1.0, 0.0};
+        CVec output(impulse.size(), cf64{0.0, 0.0});
+        CVec gains(pdp.delays.size(), cf64{0.0, 0.0});
+        std::vector<double> sum(pdp.delays.size(), 0.0);
+        for (std::size_t frame = 0; frame < kFrames; ++frame) {
+            channel.advanceFrame(rng);
+            sampleGains(channel, pdp, impulse, output, gains);
+            for (std::size_t l = 0; l < gains.size(); ++l) sum[l] += std::norm(gains[l]);
+        }
+        for (std::size_t l = 0; l < gains.size(); ++l) {
+            const double average = sum[l] / static_cast<double>(kFrames);
+            EXPECT_LE(std::abs(average - pdp.powers[l]) / pdp.powers[l], 0.05)
+                << names[p] << " tap " << l << " average=" << average << " expected=" << pdp.powers[l];
+        }
+    }
+}
+
+TEST(TdlChannel, FirstFrameHasFullPower) {
+    const PowerDelayProfile pdp = profileByName("EPA");
+    Rng rng(20261215, 202);
+    CVec impulse(static_cast<std::size_t>(pdp.maxDelay()) + 1, cf64{0.0, 0.0});
+    impulse[0] = cf64{1.0, 0.0};
+    CVec output(impulse.size(), cf64{0.0, 0.0});
+    CVec gains(pdp.delays.size(), cf64{0.0, 0.0});
+    constexpr std::size_t kObjects = 50000;
+    double totalPower = 0.0;
+    for (std::size_t i = 0; i < kObjects; ++i) {
+        TdlChannel channel(pdp, 0.5);
+        channel.advanceFrame(rng);
+        sampleGains(channel, pdp, impulse, output, gains);
+        for (const cf64& g : gains) totalPower += std::norm(g);
+    }
+    const double average = totalPower / static_cast<double>(kObjects);
+    EXPECT_LE(std::abs(average - 1.0), 0.02) << "average=" << average;
+}
+
+TEST(TdlChannel, PowerStaysConstant) {
+    const PowerDelayProfile pdp = profileByName("EPA");
+    TdlChannel channel(pdp, 0.5);
+    Rng rng(20261215, 203);
+    CVec impulse(static_cast<std::size_t>(channel.maxDelay()) + 1, cf64{0.0, 0.0});
+    impulse[0] = cf64{1.0, 0.0};
+    CVec output(impulse.size(), cf64{0.0, 0.0});
+    CVec gains(pdp.delays.size(), cf64{0.0, 0.0});
+    constexpr std::size_t kFrames = 100000;
+    double totalPower = 0.0;
+    for (std::size_t frame = 0; frame < kFrames; ++frame) {
+        channel.advanceFrame(rng);
+        sampleGains(channel, pdp, impulse, output, gains);
+        for (const cf64& g : gains) totalPower += std::norm(g);
+    }
+    const double average = totalPower / static_cast<double>(kFrames);
+    EXPECT_LE(std::abs(average - 1.0), 0.03) << "average=" << average;
+}
+
+TEST(TdlChannel, Correlation) {
+    const PowerDelayProfile pdp = profileByName("EPA");
+    const SimConfig defaults;
+    const Derived derived = derive(defaults);
+    const double dopplers[] = {5.0, 70.0, 300.0};
+    const std::uint64_t streams[] = {210, 211, 212};
+    constexpr std::size_t kFrames = 100000;
+    for (std::size_t d = 0; d < 3; ++d) {
+        const double rho = rhoFromDoppler(dopplers[d], derived.tFrameS);
+        TdlChannel channel(pdp, rho);
+        Rng rng(20261215, streams[d]);
+        CVec impulse(static_cast<std::size_t>(channel.maxDelay()) + 1, cf64{0.0, 0.0});
+        impulse[0] = cf64{1.0, 0.0};
+        CVec output(impulse.size(), cf64{0.0, 0.0});
+        CVec previous(pdp.delays.size(), cf64{0.0, 0.0});
+        CVec current(pdp.delays.size(), cf64{0.0, 0.0});
+        channel.advanceFrame(rng);
+        sampleGains(channel, pdp, impulse, output, previous);
+        double numerator = 0.0;
+        double denominator = 0.0;
+        for (std::size_t frame = 1; frame < kFrames; ++frame) {
+            channel.advanceFrame(rng);
+            sampleGains(channel, pdp, impulse, output, current);
+            for (std::size_t l = 0; l < current.size(); ++l) {
+                numerator += std::real(current[l] * std::conj(previous[l]));
+                denominator += std::norm(previous[l]);
+                previous[l] = current[l];
+            }
+        }
+        const double measured = numerator / denominator;
+        EXPECT_LE(std::abs(measured - rho), 0.02)
+            << "doppler=" << dopplers[d] << " rho=" << rho << " measured=" << measured;
+    }
+}
+
+TEST(FadingLoopback, Epa) {
+    const ConfigPtr cfg = loadConfig(sourcePath("configs/default.json"));
+    const Derived derived = derive(*cfg);
+    const FrameLayout layout(cfg->ofdm);
+    const PowerDelayProfile pdp = profileByName("EPA");
+    const double rho = rhoFromDoppler(70.0, derived.tFrameS);
+    const Modulation modulations[] = {Modulation::QPSK, Modulation::QAM16, Modulation::QAM64};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const LinkMetrics metrics =
+            runFadingLoopback(layout, cfg->packet, pdp, rho, modulations[i], 1000, 20261215, 500 + i);
+        EXPECT_GT(metrics.bits, 0);
+        EXPECT_EQ(metrics.bitErrors, 0) << toString(modulations[i]);
+        EXPECT_EQ(metrics.packetErrors, 0) << toString(modulations[i]);
+    }
+}
+
+TEST(FadingLoopback, Eva) {
+    const ConfigPtr cfg = loadConfig(sourcePath("configs/default.json"));
+    const Derived derived = derive(*cfg);
+    const FrameLayout layout(cfg->ofdm);
+    const PowerDelayProfile pdp = profileByName("EVA");
+    const double rho = rhoFromDoppler(70.0, derived.tFrameS);
+    const Modulation modulations[] = {Modulation::QPSK, Modulation::QAM16, Modulation::QAM64};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const LinkMetrics metrics =
+            runFadingLoopback(layout, cfg->packet, pdp, rho, modulations[i], 1000, 20261215, 510 + i);
+        EXPECT_GT(metrics.bits, 0);
+        EXPECT_EQ(metrics.bitErrors, 0) << toString(modulations[i]);
+        EXPECT_EQ(metrics.packetErrors, 0) << toString(modulations[i]);
+    }
+}
+
+TEST(FadingLoopback, PrefixEqualToTheDelay) {
+    OfdmParams ofdm;
+    ofdm.nCp = 10;
+    const FrameLayout layout(ofdm);
+    const PacketParams packet;
+    const PowerDelayProfile pdp = profileByName("EVA");
+    const SimConfig defaults;
+    const double rho = rhoFromDoppler(70.0, derive(defaults).tFrameS);
+    const LinkMetrics metrics =
+        runFadingLoopback(layout, packet, pdp, rho, Modulation::QAM64, 1000, 20261215, 520);
+    EXPECT_GT(metrics.bits, 0);
+    EXPECT_EQ(metrics.bitErrors, 0);
+}
+
+TEST(FadingLoopback, PrefixTooShort) {
+    OfdmParams ofdm;
+    ofdm.nCp = 4;
+    const FrameLayout layout(ofdm);
+    const PacketParams packet;
+    const PowerDelayProfile pdp = profileByName("EVA");
+    const LinkMetrics metrics =
+        runFadingLoopback(layout, packet, pdp, 0.0, Modulation::QAM64, 1000, 20261215, 600);
+    EXPECT_GT(metrics.bits, 0);
+    const double ber = metrics.ber();
+    EXPECT_GE(ber, 1e-3) << "BER=" << ber;
+    EXPECT_LE(ber, 1e-2) << "BER=" << ber;
 }
 
 }  // namespace
