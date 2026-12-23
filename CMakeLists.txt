@@ -118,22 +118,22 @@ if(OFDM_BUILD_TESTS)
     include(GoogleTest)
     gtest_discover_tests(unit_tests)
 
-    add_executable(dump_2_1 tests/tools/dump_2_1.cpp)
+    add_executable(dump_2_1 tests/tools/phase2/dump_2_1.cpp)
     target_link_libraries(dump_2_1 PRIVATE ofdm_core ofdm_warnings)
 
-    add_executable(dump_2_2 tests/tools/dump_2_2.cpp)
+    add_executable(dump_2_2 tests/tools/phase2/dump_2_2.cpp)
     target_link_libraries(dump_2_2 PRIVATE ofdm_core ofdm_warnings)
 
-    add_executable(dump_2_3 tests/tools/dump_2_3.cpp)
+    add_executable(dump_2_3 tests/tools/phase2/dump_2_3.cpp)
     target_link_libraries(dump_2_3 PRIVATE ofdm_core ofdm_warnings)
 
-    add_executable(dump_2_4 tests/tools/dump_2_4.cpp)
+    add_executable(dump_2_4 tests/tools/phase2/dump_2_4.cpp)
     target_link_libraries(dump_2_4 PRIVATE ofdm_core ofdm_warnings)
 
-    add_executable(dump_2_5 tests/tools/dump_2_5.cpp)
+    add_executable(dump_2_5 tests/tools/phase2/dump_2_5.cpp)
     target_link_libraries(dump_2_5 PRIVATE ofdm_core ofdm_warnings)
 
-    add_executable(dump_2_6 tests/tools/dump_2_6.cpp)
+    add_executable(dump_2_6 tests/tools/phase2/dump_2_6.cpp)
     target_link_libraries(dump_2_6 PRIVATE ofdm_core ofdm_warnings)
 
     function(ofdm_cli_test name)
