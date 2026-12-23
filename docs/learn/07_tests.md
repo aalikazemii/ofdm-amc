@@ -355,6 +355,41 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `Awgn.BerQam64At21dB` | 200 default-config frames at 21 dB, 64-QAM (theory `4.185e-3`) | `[SNR-1]`, `[MET-1]`, C5 | BER in `[3.57e-3, 4.88e-3]` |
 | `Awgn.GoldenData` | lists `variances`, `noise`, `overhead` and `frames` in `tests/golden/awgn.json` | `[CH-4]`, `[CH-5]`, `[SNR-1]`, `[MET-2]`, `[MET-3]` | numbers relative error `< 1e-9`; frame error counts exact |
 
+### `tests/test_tdl.cpp` — `TdlChannel` suite, calculation tests (activity 2.6)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `TdlChannel.ImpulseResponse` | impulse output is nonzero only at the delays of EPA and EVA and nonzero there | `[CH-4]`, `[CH-3]` | exact zero outside delays; nonzero `> 1e-12` at delays |
+| `TdlChannel.ApplyIsASumOfDelayedCopies` | random input equals the sum `h_l x[n-d_l]` built from the impulse response | `[CH-4]` | absolute error `< 1e-12` |
+| `TdlChannel.EachFrameStartsEmpty` | two `apply` calls in the same frame with the same input give identical outputs | `[CH-4]` | exact equality |
+| `TdlChannel.FrequencyResponse` | `H[k]` equals `sum h_l exp(-j 2 pi k d_l / N)` from the impulse response for `N = 256` and `64` | `[CH-5]` | absolute error `< 1e-12` |
+| `TdlChannel.ReceivedGridIsHTimesX` | a full OFDM frame through a noise-free EPA, EVA or EXP channel gives `Y[k] = H[k] X[k]` on every bin and symbol | `[CH-4]`, `[CH-5]` | absolute error `< 1e-10` |
+| `TdlChannel.MaxDelay` | `maxDelay()` is 2 for EPA and 10 for EVA at 3.84 MHz | `[CH-1]`, `[CH-3]` | exact integer |
+| `TdlChannel.SameNumbersForEveryRho` | three `advanceFrame` calls leave the generator in the same state for `rho = 0, 0.5, 1` | `[CH-3]`, C5 | exact bits |
+| `TdlChannel.RhoOneKeepsTheGains` | with `rho = 1` the impulse response is unchanged over 10 frames and is nonzero | `[CH-3]` | exact equality |
+| `TdlChannel.UseBeforeFirstFrameThrows` | `apply` and `frequencyResponse` throw `std::logic_error` before `advanceFrame` | API precondition | exception type only |
+| `TdlChannel.InvalidArgumentsThrow` | invalid profiles, invalid `rho` values and unequal `apply` sizes throw `std::invalid_argument`; boundary `rho = +-1` is accepted | API precondition | exception type only |
+| `TdlChannel.GoldenData` | lists `profiles`, `correlations` and `cases` of `tests/golden/channel.json`, including all 5 frames of gains and the last response and counts | `[CH-3]`, `[CH-4]`, `[CH-5]`, C5 | numbers relative error `< 1e-9`; counters exact |
+
+### `tests/test_tdl.cpp` — `TdlChannel` suite, statistics tests (activity 2.6)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `TdlChannel.AverageGain` | EPA and EVA with `rho=0`, 100,000 frames, `N=16`: average `|H[k]|^2` over frames for every bin | `[CH-3]`, `[CH-5]`, `[CH-1]` | each bin within 2 % of 1 |
+| `TdlChannel.PathPowers` | the same frames: average `|h_l|^2` of every path | `[CH-3]`, `[CH-1]` | each path within 5 % of `P_l` |
+| `TdlChannel.FirstFrameHasFullPower` | 50,000 new EPA channels with `rho=0.5` and one generator: total power after the first `advanceFrame` | `[CH-3]` | average within 2 % of 1 |
+| `TdlChannel.PowerStaysConstant` | EPA with `rho=0.5`, 100,000 frames: average total power | `[CH-3]` | average within 3 % of 1 |
+| `TdlChannel.Correlation` | EPA at 5, 70 and 300 Hz over 100,000 frames: `sum Re(h[f] conj(h[f-1])) / sum |h[f-1]|^2` | `[CH-2]`, `[CH-3]` | measured value within 0.02 of `rho` |
+
+### `tests/test_tdl.cpp` — `FadingLoopback` suite (AC-3, fading channel)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `FadingLoopback.Epa` | 1000 noise-free frames for each modulation through the EPA channel with `rho` from 70 Hz, receiver divides data symbols by the true `H[k]` | AC-3, `[CH-3]`, `[CH-4]`, `[CH-5]`, `[MET-1]` | zero bit errors and zero packet errors |
+| `FadingLoopback.Eva` | the same for EVA | AC-3, `[CH-3]`, `[CH-4]`, `[CH-5]`, `[MET-1]` | zero bit errors and zero packet errors |
+| `FadingLoopback.PrefixEqualToTheDelay` | EVA, `N_CP=10` equal to `maxDelay()`, 64-QAM, 1000 frames | AC-3, `[CH-4]`, `[OFDM-3]` | zero bit errors |
+| `FadingLoopback.PrefixTooShort` | EVA, `N_CP=4`, `rho=0`, 64-QAM, 1000 frames | `[CH-4]`, `[OFDM-3]` | BER between `1e-3` and `1e-2` |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
