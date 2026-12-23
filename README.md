@@ -4,12 +4,17 @@ OFDM-based wireless link-level simulator with adaptive modulation. The project p
 `ofdm_core` library (PHY, channel, receiver, link adaptation, metrics) and the `ofdm_sim`
 command-line front end.
 
-**Status: Phase 1 is complete; the simulation itself follows in Phase 2.** The frozen
-interfaces, the unitary PocketFFT engine, the deterministic RNG, configuration loading/validation,
-the frame layout with PN9 pilots, the 3GPP power-delay profiles, the workspace and the `LinkSimulator`
-dependency-injection constructor are implemented. QAM mapping, OFDM modulation, channel
-convolution, estimation, equalisation, CQI and the adaptation policy are declared but implemented
-in later phases; `LinkSimulator::runPoint` is declared only.
+**Status: Phase 2 through activity 2.7 is implemented.** The `ofdm_core` library provides
+Phase 1 interfaces and engine plus the Phase 2 blocks through activity 2.6 (bit source and
+packets, Gray-mapped QAM, OFDM transmitter and receiver, AWGN and TDL channels) and activity
+2.7 (`LinkSimulator::runPoint`, `MonteCarloRunner`, `ResultWriter`). `ofdm_sim --config FILE`
+runs a complete simulation and writes the CSV and JSON result files.
+
+The current Phase 2 runner supports only the AWGN channel with fixed modulation and the Phase 2
+placeholder receiver stages (`perfect` estimator, `zf` equalizer, `genie` noise variance).
+Channel estimation, equalisation, noise-variance estimation and adaptive modulation are Phase 3
+work; configurations requesting those blocks are rejected with a `ConfigError`. The full AWGN
+validation of activity 2.8 is not yet part of this branch.
 
 ## Build and test
 
@@ -30,9 +35,9 @@ or run every preset with `scripts/check_all.sh` (configured with `-DOFDM_WARNING
 | `clang-asan` | Clang (`clang++`) | Debug with ASan/UBSan |
 
 Verified on GCC 13.3.0 and Clang 18.1.3 with `-DOFDM_WARNINGS_AS_ERRORS=ON`: all five presets
-build warning-free and pass 77/77 tests. See `docs/PHASE1_DOCUMENTATION.md` for the full
-implementation and verification record, `docs/README.md` for the documentation index, and
-`docs/PHASE2_PLAN.md` for the superseded Phase 2 draft.
+build warning-free and pass the complete test suite. See `docs/PHASE1_DOCUMENTATION.md` for the
+Phase 1 implementation and verification record, `docs/README.md` for the documentation index,
+and `docs/PHASE2_PLAN.md` for the superseded Phase 2 draft.
 
 ## `ofdm_sim` usage
 
@@ -43,11 +48,22 @@ ofdm_sim --config <file.json> [--describe | --validate-only]
 - `--describe` prints the derived configuration (FFT size, frame timing, pilot/data/null counts,
   efficiency, channel and per-modulation goodput/spectral efficiency).
 - `--validate-only` validates the configuration and prints `OK: <profile>`.
-- With neither flag the tool behaves like `--describe` and then notes that the simulation engine
-  arrives in Phase 2.
+- With neither flag the tool runs the configured simulation sweep: it checks that the required
+  blocks are available, creates `output.dir` and `<profile>.csv`, runs every SNR point with its
+  own random stream, prints one progress line per point to `stderr`, writes `<profile>_run.json`,
+  and prints the CSV path to `stdout`. For example:
 
-Exit codes: `0` success, `1` configuration error (message starts with the rule ID, e.g. `[V10]`),
-`2` command-line usage error.
+  ```sh
+  ./build/release/ofdm_sim --config tests/golden/run/run_demo_qpsk.json
+  ```
+
+  In Phase 2 only the AWGN channel with fixed modulation (`channel.type = awgn`,
+  `link_adaptation.policy = fixed`, `receiver.estimator = perfect`,
+  `receiver.equalizer = zf`, `receiver.noise_variance = genie`) can run; other block settings
+  fail with a configuration error naming the unavailable key and value.
+
+Exit codes: `0` success, `1` configuration error (`configuration error: ...`) or output problem
+(`output error: ...`), `2` command-line usage error.
 
 ## Directory layout
 

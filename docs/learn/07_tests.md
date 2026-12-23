@@ -1,20 +1,20 @@
-# 07 — Tests: GoogleTest, CTest, All 77 Tests, and Mutation Testing
+# 07 — Tests: GoogleTest, CTest, the Full Test Suite, and Mutation Testing
 
 ## 7.1 What a unit test is
 
-A **unit test** exercises one small unit of behaviour (a function, a class, a configuration rule) in isolation and asserts expected results. It should fail for the right reason when behaviour regresses. This repository has 66 GoogleTest cases (some parameterised) compiled into one `unit_tests` executable and 11 CLI tests registered directly with CTest: **77 CTest tests** in total.
+A **unit test** exercises one small unit of behaviour (a function, a class, a configuration rule) in isolation and asserts expected results. It should fail for the right reason when behaviour regresses. This repository has 170 GoogleTest declarations (some parameterised, expanding to 190 CTest cases) compiled into one `unit_tests` executable and 14 CLI tests registered directly with CTest: **204 CTest tests** in total.
 
 Real run of the release preset:
 
 ```text
 $ ctest --preset release --output-on-failure | tail -8
 ...
-Start 77: cli_help
-77/77 Test #77: cli_help ... Passed 0.01 sec
+Start 204: cli_run_bad_output
+204/204 Test #204: cli_run_bad_output ... Passed 0.01 sec
 
-100% tests passed, 0 tests failed out of 77
+100% tests passed, 0 tests failed out of 204
 
-Total Test time (real) = 0.23 sec
+Total Test time (real) = 3.12 sec
 ```
 
 and of the ASan/UBSan preset after it was configured and built:
@@ -22,12 +22,12 @@ and of the ASan/UBSan preset after it was configured and built:
 ```text
 $ ctest --preset asan --output-on-failure | tail -4
 
-100% tests passed, 0 tests failed out of 77
+100% tests passed, 0 tests failed out of 204
 
-Total Test time (real) = 2.27 sec
+Total Test time (real) = ...
 ```
 
-`ctest --preset release -N | tail -5` lists the 77 registered tests, ending with `Total Tests: 77`.
+`ctest --preset release -N | tail -5` lists the 204 registered tests, ending with `Total Tests: 204`.
 
 ## 7.2 GoogleTest basics used in this repository
 
@@ -130,9 +130,9 @@ Note: Google Test filter = Fft.Delta*
 [  PASSED  ] 1 test.
 ```
 
-The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -P cmake/RunAndCheck.cmake` as described in `05`.
+The 14 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -P cmake/RunAndCheck.cmake` as described in `05`.
 
-## 7.3 All 77 tests
+## 7.3 All test suites
 
 ### `tests/test_fft.cpp` — 6 regular + 8 parameterised = 14 CTest tests
 
@@ -429,23 +429,26 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `ResultWriter.UnwritableFolderThrows` | `/dev/null/x` raises `std::runtime_error` whose message contains the path | section 5.2 error path | exception type and substring match |
 | `ResultWriter.BadProfileNameThrows` | profiles `a/b`, empty, `..`, `.hidden` and `bad name` raise `ConfigError` and do not create the output folder | section 5.2 profile filename validation | exception type only, folder must still be absent |
 
-## 7.4 The 11 CLI tests and their expected exit codes
+## 7.4 The 14 CLI tests and their expected exit codes
 
-All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
+All are registered in `CMakeLists.txt` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake`; most use working directory = source root. The three activity 2.7 run tests use working directory = build root so their result files are written below the build folder, not into the source tree. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).
 
 | # | CTest name | Definition | Arguments | Expected exit | Checker |
 |---|---|---|---|---|---|
-| 67 | `cli_describe_default` | `CMakeLists.txt:95-97` | `--config configs/default.json --describe` | 0 | stdout exact match with `tests/data/describe_default.txt` |
-| 68 | `cli_describe_demo` | `CMakeLists.txt:98-100` | `--config configs/demo.json --describe` | 0 | stdout exact match with `tests/data/describe_demo.txt` |
-| 69 | `cli_validate_default` | `CMakeLists.txt:101-103` | `--config configs/default.json --validate-only` | 0 | stdout matches `^OK: default` |
-| 70 | `cli_validate_demo` | `CMakeLists.txt:104-106` | `--config configs/demo.json --validate-only` | 0 | stdout matches `^OK: demo` |
-| 71 | `cli_reject_bad_cp` | `CMakeLists.txt:107-109` | `--config tests/data/bad_cp_etu.json --validate-only` | 1 | stderr matches `configuration error: \[V10\]` |
-| 72 | `cli_reject_unknown_key` | `CMakeLists.txt:110-112` | `--config tests/data/unknown_key.json --validate-only` | 1 | stderr matches `unknown key 'ofdm\.n_cp_len'` |
-| 73 | `cli_reject_not_json` | `CMakeLists.txt:113-115` | `--config tests/data/not_json.json --validate-only` | 1 | stderr matches `configuration error` |
-| 74 | `cli_usage_no_args` | `CMakeLists.txt:116-117` | no args | 2 | stderr matches `--config` |
-| 75 | `cli_usage_missing_file` | `CMakeLists.txt:118-119` | `--config does/not/exist.json` | 2 | exit code only |
-| 76 | `cli_usage_exclusive` | `CMakeLists.txt:120-121` | `--config configs/default.json --describe --validate-only` | 2 | exit code only |
-| 77 | `cli_help` | `CMakeLists.txt:122-124` | `--help` | 0 | stdout matches `--config` |
+| 191 | `cli_describe_default` | `ofdm_cli_test` | `--config configs/default.json --describe` | 0 | stdout exact match with `tests/data/describe_default.txt` |
+| 192 | `cli_describe_demo` | `ofdm_cli_test` | `--config configs/demo.json --describe` | 0 | stdout exact match with `tests/data/describe_demo.txt` |
+| 193 | `cli_validate_default` | `ofdm_cli_test` | `--config configs/default.json --validate-only` | 0 | stdout matches `^OK: default` |
+| 194 | `cli_validate_demo` | `ofdm_cli_test` | `--config configs/demo.json --validate-only` | 0 | stdout matches `^OK: demo` |
+| 195 | `cli_reject_bad_cp` | `ofdm_cli_test` | `--config tests/data/bad_cp_etu.json --validate-only` | 1 | stderr matches `configuration error: \[V10\]` |
+| 196 | `cli_reject_unknown_key` | `ofdm_cli_test` | `--config tests/data/unknown_key.json --validate-only` | 1 | stderr matches `unknown key 'ofdm\.n_cp_len'` |
+| 197 | `cli_reject_not_json` | `ofdm_cli_test` | `--config tests/data/not_json.json --validate-only` | 1 | stderr matches `configuration error` |
+| 198 | `cli_usage_no_args` | `ofdm_cli_test` | no args | 2 | stderr matches `--config` |
+| 199 | `cli_usage_missing_file` | `ofdm_cli_test` | `--config does/not/exist.json` | 2 | exit code only |
+| 200 | `cli_usage_exclusive` | `ofdm_cli_test` | `--config configs/default.json --describe --validate-only` | 2 | exit code only |
+| 201 | `cli_help` | `ofdm_cli_test` | `--help` | 0 | stdout matches `--config` |
+| 202 | `cli_run_small` | `ofdm_cli_test` | `--config <source>/tests/golden/run/run_demo_16qam_clean.json` from the build directory | 0 | stdout matches `run_demo_16qam_clean\.csv`; writes result files below the build directory |
+| 203 | `cli_run_not_available` | `ofdm_cli_test` | `--config <source>/configs/default.json` from the build directory | 1 | stderr matches `channel\.type` |
+| 204 | `cli_run_bad_output` | `ofdm_cli_test` | `--config <source>/tests/golden/run/run_bad_output.json` from the build directory | 1 | stderr matches `output error` |
 
 Real outputs from running the CLI for these cases:
 

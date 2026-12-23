@@ -139,8 +139,13 @@ if(OFDM_BUILD_TESTS)
     function(ofdm_cli_test name)
       cmake_parse_arguments(A "" "EXIT;STDOUT_REGEX;STDERR_REGEX;STDOUT_FILE" "ARGS" ${ARGN})
       list(JOIN A_ARGS "|" joined)
+      if(DEFINED OFDM_CLI_WORKDIR)
+        set(cli_workdir "${OFDM_CLI_WORKDIR}")
+      else()
+        set(cli_workdir "${CMAKE_CURRENT_SOURCE_DIR}")
+      endif()
       set(defs "-DEXE=$<TARGET_FILE:ofdm_sim>" "-DEXPECT_EXIT=${A_EXIT}" "-DARGS=${joined}"
-               "-DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}")
+               "-DWORKDIR=${cli_workdir}")
       foreach(k STDOUT_REGEX STDERR_REGEX STDOUT_FILE)
         if(DEFINED A_${k})
           list(APPEND defs "-D${k}=${A_${k}}")
@@ -180,4 +185,15 @@ if(OFDM_BUILD_TESTS)
     ofdm_cli_test(cli_help EXIT 0
         ARGS --help
         STDOUT_REGEX "--config")
+    set(OFDM_CLI_WORKDIR ${CMAKE_CURRENT_BINARY_DIR})
+    ofdm_cli_test(cli_run_small EXIT 0
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_demo_16qam_clean.json
+        STDOUT_REGEX "run_demo_16qam_clean\\.csv")
+    ofdm_cli_test(cli_run_not_available EXIT 1
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/configs/default.json
+        STDERR_REGEX "channel\\.type")
+    ofdm_cli_test(cli_run_bad_output EXIT 1
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_bad_output.json
+        STDERR_REGEX "output error")
+    unset(OFDM_CLI_WORKDIR)
 endif()
