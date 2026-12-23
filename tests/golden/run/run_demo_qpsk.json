@@ -1,0 +1,41 @@
+{
+  "profile": "run_demo_qpsk",
+  "seed": 7,
+  "ofdm": {
+    "n_fft": 64,
+    "n_active_subcarriers": 52,
+    "n_cp": 16,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 4,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 1024,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "awgn"
+  },
+  "receiver": {
+    "estimator": "perfect",
+    "equalizer": "zf",
+    "noise_variance": "genie"
+  },
+  "link_adaptation": {
+    "policy": "fixed",
+    "fixed_modulation": 4
+  },
+  "sweep": {
+    "snr_db": [
+      4.0,
+      13.0,
+      3.0
+    ],
+    "min_packet_errors": 5,
+    "min_frames": 3,
+    "max_frames": 12
+  },
+  "output": {
+    "dir": "results/compare_2_7"
+  }
+}
