@@ -329,6 +329,16 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `Loopback.Qam64` | 1000 default-config frames: 14,560,000 counted bits | AC-3, `[OFDM-3]`, `[MAP-2]`, `[MET-1]` | zero errors |
 | `Loopback.DemoConfiguration` | 100 demo-config frames for each of QPSK, 16-QAM and 64-QAM (104,000 / 208,000 / 312,000 counted bits) | AC-3, `[OFDM-3]`, `[MAP-2]`, `[MET-1]` | zero errors |
 
+### `tests/test_awgn.cpp` — `AwgnChannel` suite, 5 tests (activity 2.5)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `AwgnChannel.OutputEqualsInput` | `apply` copies every sample of a 300-sample input to the output, replacing old output values | `[CH-4]`, `[CH-5]` | exact equality |
+| `AwgnChannel.FrequencyResponseIsOne` | `frequencyResponse` sets all 256 values to exactly `1 + 0j` | `[CH-4]` | exact equality |
+| `AwgnChannel.NoDelay` | `maxDelay()` is 0 | `[CH-5]` | exact integer |
+| `AwgnChannel.DrawsNoRandomNumbers` | after `advanceFrame`, the generator gives the same 512 bits as an unused generator with the same seed/stream | `[CH-4]`, `[CH-5]`, C5 | exact bits |
+| `AwgnChannel.WrongSizesThrow` | `apply` throws `std::invalid_argument` when either input or output differs in size | API precondition | exception type only |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).

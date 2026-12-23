@@ -46,6 +46,7 @@ add_library(ofdm_core STATIC
     src/phy/ofdm_modulator.cpp
     src/phy/ofdm_demodulator.cpp
     src/channel/pdp.cpp
+    src/channel/awgn_channel.cpp
     src/sim/link_simulator.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -79,6 +80,7 @@ if(OFDM_BUILD_TESTS)
         tests/test_qam.cpp
         tests/test_ofdm_tx.cpp
         tests/test_ofdm_rx.cpp
+        tests/test_awgn.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
