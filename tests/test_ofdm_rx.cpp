@@ -338,6 +338,93 @@ TEST(OfdmDemodulator, WrongSizesThrow) {
     EXPECT_THROW(extractData(layout, goodGrid, longData), std::invalid_argument);
 }
 
+FrameResult runLoopback(const ConfigPtr& cfg, Modulation modulation, std::size_t frames, std::uint64_t stream) {
+    FrameLayout layout(cfg->ofdm);
+    const OfdmModulator tx(layout);
+    const OfdmDemodulator rx(layout);
+    const BitSource source(cfg->packet);
+    const QamModulator qam(modulation);
+
+    const auto nFft = static_cast<std::size_t>(layout.nFft());
+    const auto nSymbols = static_cast<std::size_t>(layout.nSymbols());
+    const auto dataCount = static_cast<std::size_t>(layout.dataRePerFrame());
+    const auto k = static_cast<std::size_t>(qam.bitsPerSymbol());
+    const auto frameBits = dataCount * k;
+
+    Bits sent(frameBits, 0);
+    Bits decided(frameBits, 0);
+    CVec dataTx(dataCount, cf64{0.0, 0.0});
+    CVec dataRx(dataCount, cf64{0.0, 0.0});
+    CVec gridTx(nSymbols * nFft, cf64{0.0, 0.0});
+    CVec gridRx(nSymbols * nFft, cf64{0.0, 0.0});
+    CVec time(static_cast<std::size_t>(layout.samplesPerFrame()), cf64{0.0, 0.0});
+    Rng rng(cfg->seed, stream);
+
+    FrameResult total{};
+    for (std::size_t frame = 0; frame < frames; ++frame) {
+        source.fillFrame(rng, sent);
+        qam.map(sent, dataTx);
+        tx.buildGrid(dataTx, gridTx);
+        tx.modulate(gridTx, time);
+        rx.demodulate(time, gridRx);
+        extractData(layout, gridRx, dataRx);
+        qam.demapHard(dataRx, decided);
+        const FrameResult result = source.countErrors(sent, decided, modulation);
+        total.bits += result.bits;
+        total.bitErrors += result.bitErrors;
+        total.packets += result.packets;
+        total.packetErrors += result.packetErrors;
+        total.crcFailures += result.crcFailures;
+        total.goodPayloadBits += result.goodPayloadBits;
+    }
+    return total;
+}
+
+void expectClean(const FrameResult& result) {
+    EXPECT_GT(result.bits, 0);
+    EXPECT_GT(result.packets, 0);
+    EXPECT_EQ(result.bitErrors, 0);
+    EXPECT_EQ(result.packetErrors, 0);
+    EXPECT_EQ(result.crcFailures, 0);
+}
+
+TEST(Loopback, Qpsk) {
+    const ConfigPtr cfg = loadConfig(sourcePath("configs/default.json"));
+    const FrameResult result = runLoopback(cfg, Modulation::QPSK, 1000, 100);
+    EXPECT_EQ(result.bits, 4160000);
+    EXPECT_EQ(result.packets, 4000);
+    expectClean(result);
+}
+
+TEST(Loopback, Qam16) {
+    const ConfigPtr cfg = loadConfig(sourcePath("configs/default.json"));
+    const FrameResult result = runLoopback(cfg, Modulation::QAM16, 1000, 101);
+    EXPECT_EQ(result.bits, 9360000);
+    EXPECT_EQ(result.packets, 9000);
+    expectClean(result);
+}
+
+TEST(Loopback, Qam64) {
+    const ConfigPtr cfg = loadConfig(sourcePath("configs/default.json"));
+    const FrameResult result = runLoopback(cfg, Modulation::QAM64, 1000, 102);
+    EXPECT_EQ(result.bits, 14560000);
+    EXPECT_EQ(result.packets, 14000);
+    expectClean(result);
+}
+
+TEST(Loopback, DemoConfiguration) {
+    const ConfigPtr cfg = loadConfig(sourcePath("configs/demo.json"));
+    const FrameResult qpsk = runLoopback(cfg, Modulation::QPSK, 100, 110);
+    const FrameResult qam16 = runLoopback(cfg, Modulation::QAM16, 100, 111);
+    const FrameResult qam64 = runLoopback(cfg, Modulation::QAM64, 100, 112);
+    EXPECT_EQ(qpsk.bits, 104000);
+    EXPECT_EQ(qam16.bits, 208000);
+    EXPECT_EQ(qam64.bits, 312000);
+    expectClean(qpsk);
+    expectClean(qam16);
+    expectClean(qam64);
+}
+
 TEST(OfdmDemodulator, GoldenData) {
     json j;
     {
