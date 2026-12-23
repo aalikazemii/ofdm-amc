@@ -304,6 +304,22 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `OfdmModulator.WrongSizesThrow` | each of the four buffer arguments one value too short or too long throws `std::invalid_argument` | API precondition | exception type only |
 | `OfdmModulator.GoldenData` | golden `frames` entries containing `grid`/`time`, plus all `tones` entries | `[GRID-3]`, `[OFDM-1]`, `[OFDM-2]` | max error / max value `< 1e-9` |
 
+### `tests/test_ofdm_rx.cpp` — 11 tests (activity 2.4)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `OfdmDemodulator.ReturnsTheGrid` | transmitter followed by receiver returns the original grid for default and demo layouts | `[OFDM-3]`, C2 | max error `< 1e-12` |
+| `OfdmDemodulator.SingleTone` | samples `exp(+j 2 pi k n/N)/sqrt(N)` give 1 on bin `k` and 0 elsewhere for several tones | `[OFDM-3]`, C2 | absolute error `< 1e-12` |
+| `OfdmDemodulator.PrefixIsIgnored` | corrupting every cyclic-prefix sample leaves the received grid exactly unchanged | `[OFDM-3]`, `[OFDM-2]` | exact equality |
+| `OfdmDemodulator.DelayInsideThePrefix` | delays of 1, 10 and 18 samples multiply each grid bin by `exp(-j 2 pi k d/N)` | `[OFDM-3]`, `[OFDM-2]` | absolute error `< 1e-12` |
+| `OfdmDemodulator.NullBinsAreKept` | a value placed on a null bin of the transmitted grid is returned by the receiver | `[OFDM-3]`, `[GRID-3]` | absolute error `< 1e-12` |
+| `OfdmDemodulator.EnergyIsPreserved` | for random time samples, each grid row's energy equals the energy of its useful samples | `[OFDM-3]`, C2 | relative error `< 1e-12` |
+| `OfdmDemodulator.NoPrefix` | with `N_CP=0` the grid is recovered from whole-symbol samples | `[OFDM-3]` | max error `< 1e-12` |
+| `OfdmDemodulator.ExtractDataOrder` | sequential data values return from `buildGrid` and `extractData` in the same order without pilots | `[GRID-3]` | exact equality |
+| `OfdmDemodulator.LayoutMayBeDestroyed` | demodulator still works after the original layout object is destroyed | lifetime contract | max error `< 1e-12` |
+| `OfdmDemodulator.WrongSizesThrow` | each of the four buffer arguments one value too short or too long throws `std::invalid_argument` | API precondition | exception type only |
+| `OfdmDemodulator.GoldenData` | all `raw` and `frames` entries in `tests/golden/ofdm_rx.json` | `[OFDM-3]`, `[GRID-3]`, `[MAP-2]`, `[MET-1]` | raw max error / max value `< 1e-9`; decided bits and six counters exact |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).

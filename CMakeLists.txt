@@ -44,6 +44,7 @@ add_library(ofdm_core STATIC
     src/phy/bit_source.cpp
     src/phy/qam_modulator.cpp
     src/phy/ofdm_modulator.cpp
+    src/phy/ofdm_demodulator.cpp
     src/channel/pdp.cpp
     src/sim/link_simulator.cpp
 )
@@ -77,6 +78,7 @@ if(OFDM_BUILD_TESTS)
         tests/test_bit_source.cpp
         tests/test_qam.cpp
         tests/test_ofdm_tx.cpp
+        tests/test_ofdm_rx.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
