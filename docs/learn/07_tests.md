@@ -390,6 +390,21 @@ The 11 CLI tests are registered by `ofdm_cli_test` / `add_test` and run `cmake -
 | `FadingLoopback.PrefixEqualToTheDelay` | EVA, `N_CP=10` equal to `maxDelay()`, 64-QAM, 1000 frames | AC-3, `[CH-4]`, `[OFDM-3]` | zero bit errors |
 | `FadingLoopback.PrefixTooShort` | EVA, `N_CP=4`, `rho=0`, 64-QAM, 1000 frames | `[CH-4]`, `[OFDM-3]` | BER between `1e-3` and `1e-2` |
 
+### `tests/test_run_point.cpp` — `RunPoint` suite, 10 tests (activity 2.7)
+
+| CTest name | What it checks | Rule protected | Tolerance and why |
+|---|---|---|---|
+| `RunPoint.NoNoise` | 300 dB, QPSK/16-QAM/64-QAM, 20 frames: zero bit errors and goodput/spectral efficiency equal the peak values of `derive()` | `[MC-1]`, `[MET-2]`, `[MET-3]`, C3 | relative error `< 1e-12`; only floating accumulation differs |
+| `RunPoint.StopsWhenBothMinimaAreReached` | QPSK at 0 dB (all packets wrong): minima (10 errors, 7 frames) stop at 7 frames with 28 packets; minima (50 errors, 2 frames) stop at 13 frames with 52 packets | stop rule of `[MC-1]` | exact integer counters |
+| `RunPoint.StopsAtMaxFrames` | 300 dB with `max_frames=9`: exactly 9 frames and zero bit errors | `[MC-1]` frame cap | exact integers |
+| `RunPoint.SameSeedSameResult` | two 20-frame runs at 10 dB with the same seed and point index give equal counters and usage | C10 reproducibility | exact equality |
+| `RunPoint.EveryPointHasItsOwnStream` | point indices 0 and 1 at the same 10 dB SNR give different bit errors | C10 per-point stream | exact inequality |
+| `RunPoint.FeedbackDelay` | threshold policy with a cycling QPSK/16-QAM/64-QAM test policy, 9 noise-free frames: delays 1, 2, 3 give usage (4,3,2)/(5,2,2)/(5,2,2) and switches 8/7/6 | `[LA-5]` decision delay | exact integer counters |
+| `RunPoint.FixedModulationAllowsDelayZero` | fixed policy with `feedback_delay_frames=0` runs 10 frames in 16-QAM with no switches | `[LA-5]` fixed-policy exception | exact integers |
+| `RunPoint.GenieDelayThrows` | threshold policy with `feedback_delay_frames=0` throws `std::logic_error` before frames | `[LA-5]` unavailable genie policy | exception type only |
+| `RunPoint.ReceiverBlocksGetTheRightData` | test stages check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position | `[MC-1]`, `[GRID-3]` data ordering | exact equality on every data RE |
+| `RunPoint.Placeholders` | ideal channel estimator writes 1, genie noise returns its constructor variance, identity equalizer copies `Y` and sets `postSnr=1/noiseVar`, CQI throws `std::logic_error`, fixed policy returns the configured modulation | section 4 Phase 2 placeholder contract | exact equality / exception type |
+
 ## 7.4 The 11 CLI tests and their expected exit codes
 
 All are registered in `CMakeLists.txt:95-125` using `ofdm_cli_test` and run through `cmake/RunAndCheck.cmake` with working directory = source root. Test fixtures: `bad_cp_etu.json` is `{ "channel": { "pdp": "ETU" } }`; `unknown_key.json` is `{ "ofdm": { "n_cp_len": 18 } }`; `not_json.json` is `{ "profile": ` (truncated JSON).

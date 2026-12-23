@@ -83,6 +83,7 @@ if(OFDM_BUILD_TESTS)
         tests/test_ofdm_rx.cpp
         tests/test_awgn.cpp
         tests/test_tdl.cpp
+        tests/test_run_point.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
