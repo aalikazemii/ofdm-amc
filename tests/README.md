@@ -1,6 +1,6 @@
 # Tests
 
-234 tests run in every preset: 216 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+240 tests run in every preset: 222 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -288,7 +288,7 @@ New tests must be added to this list.
 | `RunPoint.FixedModulationAllowsDelayZero` | fixed policy with `feedback_delay_frames=0` runs 10 frames in 16-QAM with no switches |
 | `RunPoint.GenieDelayThrows` | threshold policy with `feedback_delay_frames=0` throws `std::logic_error` before frames |
 | `RunPoint.ReceiverBlocksGetTheRightData` | test stages check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position |
-| `RunPoint.Placeholders` | genie noise returns its constructor variance, identity equalizer copies `Y` and sets `postSnr=1/noiseVar`, CQI throws `std::logic_error`, fixed policy returns the configured modulation |
+| `RunPoint.Placeholders` | CQI throws `std::logic_error` and fixed policy returns the configured modulation |
 
 ## `test_perfect_csi.cpp` (PerfectCsi)
 
@@ -336,6 +336,17 @@ New tests must be added to this list.
 | `Equalizers.InvalidArgumentsThrow` | buffer size mismatches, floor <= 0, negative, NaN and infinite noise variance throw `std::invalid_argument` |
 | `Equalizers.GoldenData` | every entry of `single_values` and every case/frame noise variance in `tests/golden/equalizers.json` within relative error `1e-9` |
 
+## `test_fading_link.cpp` (FadingLink)
+
+| Test | What it checks |
+|---|---|
+| `FadingLink.NoErrorsWithoutNoise` | 300 dB, 200 frames, perfect CSI and ZF on EPA and EVA at 70 Hz: zero bit errors for all three modulations |
+| `FadingLink.InterpolationErrorOnEva` | 300 dB, 200 frames, LS and 64-QAM with `rho=0`: BER on EVA between `1e-3` and `3e-2`, on EPA below `1e-4` |
+| `FadingLink.QpskBerPerfectCsi` | EVA, `rho=0`, 10 dB, 5000 frames: BER `0.043565` within 10 % |
+| `FadingLink.QpskBerLs` | the same with LS and null-bin noise variance: BER `0.070713` within 10 % |
+| `FadingLink.SameChannelForBothReceivers` | same seed, perfect CSI and LS at 10 and 20 dB: LS has more bit errors |
+| `FadingLink.GoldenData` | the six `run_fading_*.json` configurations against `tests/golden/run_fading.json`: counters exact and decimal values within `1e-9` |
+
 ## `test_monte_carlo_runner.cpp` (MonteCarloRunner)
 
 | Test | What it checks |
@@ -343,7 +354,7 @@ New tests must be added to this list.
 | `MonteCarloRunner.GoldenData` | the four configurations of `tests/golden/run_results.json` (`tests/golden/run/<name>.json`): every counter and usage value exact, `snr_db`, `ber`, `per`, `goodput_bps`, `spectral_efficiency` and the two Wilson bounds against the golden file |
 | `MonteCarloRunner.OrderDoesNotMatter` | running the points of `run_demo_qpsk.json` in reverse index order gives the same `PointResult` as `run()` |
 | `MonteCarloRunner.CallsBackAfterEachPoint` | `run(onPoint)` invokes the callback once per point, in SNR order |
-| `MonteCarloRunner.RejectsMissingBlocks` | each unsupported Phase 3 value (`channel.type=tdl`, `link_adaptation.policy=threshold`, `receiver.estimator=ls_linear`, `receiver.equalizer=mmse`, `receiver.noise_variance=null_bins`) and `configs/default.json` raise `ConfigError` naming the key and value; check order puts `channel.type` first |
+| `MonteCarloRunner.RejectsMissingBlocks` | only `receiver.estimator=lmmse` and `link_adaptation.policy=threshold` are rejected; the estimator check comes first, and `configs/default.json` is rejected because of its threshold policy |
 | `MonteCarloRunner.IndexOutOfRangeThrows` | `runPoint(pointCount())` and a larger index throw `std::out_of_range` |
 | `MonteCarloRunner.NullConfigThrows` | a null `ConfigPtr` throws `std::invalid_argument` |
 

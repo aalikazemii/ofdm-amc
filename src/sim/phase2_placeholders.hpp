@@ -23,34 +23,6 @@
 
 namespace ofdm::phase2 {
 
-/// Phase 2 placeholder; replaced by activity 3.3 (noise-variance estimation).
-class GenieNoiseVarianceEstimator final : public INoiseVarianceEstimator {
-public:
-    explicit GenieNoiseVarianceEstimator(double variance) : variance_(variance) {}
-
-    double estimate(std::span<const cf64> rxGrid) const override {
-        (void)rxGrid;
-        return variance_;
-    }
-
-private:
-    double variance_;
-};
-
-/// Phase 2 placeholder; replaced by activity 3.3 (equalisation).
-class IdentityEqualizer final : public IEqualizer {
-public:
-    void equalize(std::span<const cf64> Y, std::span<const cf64> H, double noiseVar,
-                  std::span<cf64> xHat, std::span<double> postSnr) const override {
-        (void)H;
-        if (Y.size() != xHat.size() || Y.size() != postSnr.size()) {
-            throw std::invalid_argument("Phase 2 equalizer requires equal input and output sizes");
-        }
-        std::copy(Y.begin(), Y.end(), xHat.begin());
-        std::fill(postSnr.begin(), postSnr.end(), 1.0 / noiseVar);
-    }
-};
-
 /// Phase 2 placeholder; replaced by activity 3.5 (CQI estimation).
 class ThrowingCqiEstimator final : public ICqiEstimator {
 public:

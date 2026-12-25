@@ -441,22 +441,7 @@ TEST(RunPoint, ReceiverBlocksGetTheRightData) {
 
 TEST(RunPoint, Placeholders) {
     constexpr std::size_t kCount = 8;
-    std::vector<cf64> rxGrid(kCount, cf64{7.0, -3.0});
-
-    phase2::GenieNoiseVarianceEstimator noise(0.125);
-    EXPECT_DOUBLE_EQ(noise.estimate(rxGrid), 0.125);
-
-    std::vector<cf64> Y(kCount);
-    std::vector<cf64> H(kCount, cf64{1.0, 0.0});
-    std::vector<cf64> xHat(kCount, cf64{0.0, 0.0});
     std::vector<double> postSnr(kCount, 0.0);
-    for (std::size_t i = 0; i < kCount; ++i) Y[i] = cf64{static_cast<double>(i) + 1.0, -0.5};
-    phase2::IdentityEqualizer equalizer;
-    equalizer.equalize(Y, H, 0.25, xHat, postSnr);
-    for (std::size_t i = 0; i < kCount; ++i) {
-        EXPECT_EQ(xHat[i], Y[i]);
-        EXPECT_DOUBLE_EQ(postSnr[i], 4.0);
-    }
 
     phase2::ThrowingCqiEstimator cqi;
     EXPECT_THROW(static_cast<void>(cqi.effectiveSnrDb(postSnr, Modulation::QPSK)), std::logic_error);
