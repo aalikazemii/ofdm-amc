@@ -52,6 +52,13 @@ Change Log below and an entry in the next weekly report.
 - target_per = 0.10 on 1040-bit packets; margin_db = 2.0; hysteresis_db = 1.0;
   feedback_delay_frames = 1 (the decision made after frame f is applied to frame f + 1).
 
+## Receiver, special cases
+With `P = |H|^2`, noise variance `v` and `floor = receiver.zf_floor` (default `1e-12`):
+- ZF denominator lower limit: `max(P, floor)`.
+- MMSE denominator lower limit: `D = max(P + v, floor)`.
+- Unbiased MMSE denominator lower limit: `max(P, floor)` (after multiplying the MMSE result by `D`).
+- Post-equalisation SNR noise lower limit: `gamma = P / max(v, 1e-30)`.
+
 ## Modelling assumptions
 A-01 Perfect time/frequency synchronisation.
 A-02 No RF impairments (no CFO, phase noise, IQ imbalance, PA non-linearity).
@@ -79,3 +86,4 @@ A-13 Uncoded packets on EVA reach PER <= 10 % only at very high SNR (about 34 dB
 | 2026-12-22 | docs | Specification Rev. 1.3, Phase 1 completion report Rev. 2.0 and planning package Rev. 1.0 added; old report archived under `docs/archive/phase1`; no change to interfaces, parameters or equations | Phase 1 documentation finalization | Documentation only |
 | 2026-12-23 | src/main.cpp | Removed the old CLI note `(simulation engine: Phase 2, WBS 2.7)`; `ofdm_sim --config FILE` without `--describe` or `--validate-only` now runs the simulation and writes the CSV and JSON result files | Activity 2.7 planned CLI change | CLI output and default run behaviour only; no convention, parameter or equation changed |
 | 2026-12-25 | docs | Documentation reduced to `assumptions.md`, `phase1.md`, `phase2.md` and the specification (PDF); test list moved to `tests/README.md`; earlier documents remain in the tag `v0.2-core` | Clean public repository | Documentation only |
+| 2026-12-25 | Receiver | Lower limits of the equalisers and of the noise variance fixed | Cases left open by the specification | No effect on the results of Phase 2 |
