@@ -1,5 +1,6 @@
-"""Activity 2.7: complete simulation of a configuration file in AWGN with a fixed modulation.
+"""Activities 2.7 and 3.3: complete simulation of a configuration file with a fixed modulation.
 
+Channel: AWGN or fading. Receiver: perfect CSI or LS, ZF or MMSE, true or measured noise variance.
 Spec: MET-1..3, MC-1, MC-2, C10. The random numbers are the same as in the C++ program, so every
 counter of the result file can be compared exactly. This version is slow; use it for a few frames only.
 """
@@ -8,9 +9,12 @@ import math
 
 from .awgn import NoisyStream, noise_variance
 from .bit_source import build_frame, count_errors
+from .equalizer import equalize, null_bin_variance
+from .estimation import data_values, ls_estimate, perfect_estimate
 from .ofdm_rx import demodulate, extract_data
 from .ofdm_tx import Layout, build_grid, modulate
 from .qam import BITS_PER_SYMBOL, decide, modulate as qam_modulate
+from .tdl import FadingChannel, correlation, profile_3gpp, profile_exponential
 
 COLUMNS = ("snr_db", "frames", "bits", "bit_errors", "ber", "packets", "packet_errors", "per", "per_ci_low",
            "per_ci_high", "goodput_bps", "spectral_efficiency", "frames_qpsk", "frames_16qam", "frames_64qam",
@@ -31,6 +35,33 @@ def wilson(errors, trials):
     return (0.0 if errors == 0 else low), (1.0 if errors == trials else high)
 
 
+def make_channel(config, frame_time):
+    """None for AWGN, otherwise the fading channel of the configuration."""
+    c, ofdm = config["channel"], config["ofdm"]
+    if c["type"] == "awgn":
+        return None
+    if c["pdp"] == "EXP":
+        profile = profile_exponential(c["exp_taps"], c["exp_decay_samples"])
+    else:
+        profile = profile_3gpp(c["pdp"], ofdm["n_fft"] * ofdm["subcarrier_spacing_hz"])
+    rho = c["rho"] if c.get("rho", -1.0) >= 0 else correlation(c["doppler_hz"], frame_time)
+    return FadingChannel(profile, rho)
+
+
+def receive(config, layout, rows, channel, variance):
+    """Equalised data symbols of one frame."""
+    r = config["receiver"]
+    response = channel.response(layout.n_fft) if channel else [1.0 + 0j] * layout.n_fft
+    if r["estimator"] == "perfect":
+        estimate = perfect_estimate(layout, response)
+    else:
+        estimate = ls_estimate(layout, rows)
+    if r["noise_variance"] == "null_bins":
+        variance = null_bin_variance(layout, rows)
+    return [equalize(r["equalizer"], y, h, variance, r.get("zf_floor", 1e-12))[0]
+            for y, h in zip(extract_data(layout, rows), data_values(layout, estimate))]
+
+
 def simulate_point(config, snr_db, index):
     ofdm, sweep = config["ofdm"], config["sweep"]
     payload = config["packet"]["payload_bits_per_packet"]
@@ -39,21 +70,26 @@ def simulate_point(config, snr_db, index):
                     ofdm["pilot_spacing"])
     frame_bits = layout.data_per_frame * BITS_PER_SYMBOL[order]
     stream = NoisyStream(config["seed"], index)
+    frame_time = ofdm["n_symbols_per_frame"] * (ofdm["n_fft"] + ofdm["n_cp"]) \
+        / (ofdm["n_fft"] * ofdm["subcarrier_spacing_hz"])
+    channel = make_channel(config, frame_time)
     total = {"bits": 0, "bit_errors": 0, "packets": 0, "packet_errors": 0, "good_payload_bits": 0}
     frames = 0
     while frames < sweep["max_frames"]:
+        if channel:
+            channel.next_frame(stream)
         sent = build_frame(stream.bits(frame_bits), payload)
         signal = modulate(build_grid(layout, qam_modulate(order, sent)), layout.n_cp)
+        if channel:
+            signal = channel.apply(signal)
         received = stream.add_noise(signal, noise_variance(snr_db))
-        data = extract_data(layout, demodulate(layout, received))
+        data = receive(config, layout, demodulate(layout, received), channel, noise_variance(snr_db))
         counts = count_errors(sent, [int(b) for s in data for b in decide(order, s)], payload)
         frames += 1
         for key in total:
             total[key] += counts[key]
         if total["packet_errors"] >= sweep["min_packet_errors"] and frames >= sweep["min_frames"]:
             break
-    frame_time = ofdm["n_symbols_per_frame"] * (ofdm["n_fft"] + ofdm["n_cp"]) \
-        / (ofdm["n_fft"] * ofdm["subcarrier_spacing_hz"])
     goodput = total["good_payload_bits"] / (frames * frame_time)
     low, high = wilson(total["packet_errors"], total["packets"])
     return {"snr_db": snr_db, "frames": frames, "bits": total["bits"], "bit_errors": total["bit_errors"],

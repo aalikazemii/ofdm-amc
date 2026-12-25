@@ -1,0 +1,43 @@
+{
+  "profile": "theory_eva_ls",
+  "seed": 311,
+  "ofdm": {
+    "n_fft": 256,
+    "n_active_subcarriers": 200,
+    "n_cp": 18,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 8,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 1024,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "tdl",
+    "pdp": "EVA",
+    "rho": 0.0
+  },
+  "receiver": {
+    "estimator": "ls_linear",
+    "equalizer": "zf",
+    "noise_variance": "null_bins"
+  },
+  "link_adaptation": {
+    "policy": "fixed",
+    "fixed_modulation": 4
+  },
+  "sweep": {
+    "snr_db": [
+      10.0,
+      10.0,
+      1.0
+    ],
+    "min_packet_errors": 1,
+    "min_frames": 5000,
+    "max_frames": 5000
+  },
+  "output": {
+    "dir": "results/compare_3_3"
+  }
+}
