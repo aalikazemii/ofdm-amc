@@ -1,6 +1,6 @@
 # Tests
 
-223 tests run in every preset: 205 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+234 tests run in every preset: 216 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -314,6 +314,27 @@ New tests must be added to this list.
 | `LsPilotEstimator.NoiseFactor` | noise of variance 1 over 2000 frames: average `\|hEst\|^2` is 1, 0.5 and 4.28125 at positions 0, 4 and 199 within 5 % |
 | `LsPilotEstimator.WrongSizesThrow` | wrong buffer sizes and fewer than two pilots throw `std::invalid_argument` |
 | `LsPilotEstimator.GoldenData` | first and last symbol of every frame in `tests/golden/ls_estimation.json` within relative error `1e-9` |
+
+## `test_noise_estimators.cpp` (NullBinNoiseEstimator, GenieNoiseVarianceEstimator)
+
+| Test | What it checks |
+|---|---|
+| `NullBinNoiseEstimator.NullBinsOnly` | value 2 on every null bin and 100 on every active bin gives an estimate of 4 |
+| `NullBinNoiseEstimator.Statistics` | variance 0.1 over 5000 frames: average within 1 % of 0.1 and standard deviation of the ratio between 0.032 and 0.040 |
+| `GenieNoiseVarianceEstimator.Genie` | returns its constructor value; negative, NaN and infinite values throw `std::invalid_argument` |
+| `NullBinNoiseEstimator.WrongSizesThrow` | wrong grid sizes throw `std::invalid_argument` |
+
+## `test_equalizers.cpp` (ZfEqualizer, Equalizers)
+
+| Test | What it checks |
+|---|---|
+| `ZfEqualizer.Example` | the worked example: ZF `0.6+0.2j`, MMSE `0.5+0.16667j`, unbiased MMSE `0.6+0.2j`, SNR 5 within `1e-14` |
+| `Equalizers.ZfAndUnbiasedMmseGiveIdenticalBits` | 100,000 subcarriers for each modulation at 0, 10, 20 and 30 dB, including 100 tiny channels and one zero channel: ZF and unbiased MMSE give identical bits |
+| `Equalizers.QpskIgnoresTheBias` | the same data for QPSK: ZF and plain MMSE give identical bits |
+| `Equalizers.PlainMmseChangesTheDecisionsOf16QamAnd64Qam` | the same data at 10 dB: plain MMSE differs from ZF in more than 1000 bits for 16-QAM and 64-QAM |
+| `Equalizers.SmallChannelValuesStayFinite` | `H = 1e-8`, `1e-8j`, 0 and `v = 0.1`, `1e-13`, 0: all equalisers give finite outputs and SNR |
+| `Equalizers.InvalidArgumentsThrow` | buffer size mismatches, floor <= 0, negative, NaN and infinite noise variance throw `std::invalid_argument` |
+| `Equalizers.GoldenData` | every entry of `single_values` and every case/frame noise variance in `tests/golden/equalizers.json` within relative error `1e-9` |
 
 ## `test_monte_carlo_runner.cpp` (MonteCarloRunner)
 

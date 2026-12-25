@@ -71,6 +71,8 @@ add_library(ofdm_core STATIC
     src/sim/stage_factory.cpp
     src/rx/perfect_csi_estimator.cpp
     src/rx/ls_pilot_estimator.cpp
+    src/rx/noise_estimators.cpp
+    src/rx/equalizers.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(ofdm_core PRIVATE
@@ -114,6 +116,8 @@ if(OFDM_BUILD_TESTS)
         tests/test_result_writer.cpp
         tests/test_perfect_csi.cpp
         tests/test_ls_estimator.cpp
+        tests/test_noise_estimators.cpp
+        tests/test_equalizers.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
