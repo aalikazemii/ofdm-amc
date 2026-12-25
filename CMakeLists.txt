@@ -68,6 +68,7 @@ add_library(ofdm_core STATIC
     src/sim/link_simulator.cpp
     src/sim/monte_carlo_runner.cpp
     src/sim/result_writer.cpp
+    src/sim/stage_factory.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(ofdm_core PRIVATE

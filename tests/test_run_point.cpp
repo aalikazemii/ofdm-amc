@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "../src/sim/phase2_placeholders.hpp"
+#include "../src/sim/stage_factory.hpp"
 #include "ofdm/core/config.hpp"
 #include "ofdm/core/conventions.hpp"
 #include "ofdm/core/types.hpp"
@@ -50,7 +51,7 @@ ConfigPtr sharedConfig(const SimConfig& cfg) { return std::make_shared<const Sim
 
 PointResult runClean(const ConfigPtr& cfg, double snrDb, std::uint64_t pointIndex,
                      std::unique_ptr<ILinkAdaptationPolicy> policy = {}) {
-    Stages stages = phase2::makePhase2Stages(*cfg, snrDb);
+    Stages stages = makeStages(*cfg, snrDb);
     if (policy) stages.policy = std::move(policy);
     LinkSimulator simulator(cfg, std::move(stages));
     return simulator.runPoint(snrDb, pointIndex);
@@ -198,7 +199,7 @@ TEST(RunPoint, GenieDelayThrows) {
     cfg.la.feedbackDelayFrames = 0;
     cfg.sweep.maxFrames = 5;
     const ConfigPtr ptr = sharedConfig(cfg);
-    Stages stages = phase2::makePhase2Stages(*ptr, 300.0);
+    Stages stages = makeStages(*ptr, 300.0);
     LinkSimulator simulator(ptr, std::move(stages));
     EXPECT_THROW(static_cast<void>(simulator.runPoint(300.0, 0)), std::logic_error);
 }

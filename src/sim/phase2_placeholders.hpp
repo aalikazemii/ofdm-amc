@@ -86,27 +86,4 @@ private:
     Modulation modulation_;
 };
 
-/// Builds the complete Phase 2 AWGN stages for one SNR point.
-/// The placeholder receiver blocks give the same result as the Phase 3 blocks because H = 1.
-inline Stages makePhase2Stages(const SimConfig& cfg, double snrDb) {
-    Stages stages;
-    constexpr Modulation modulations[kNumModulations] = {Modulation::QPSK, Modulation::QAM16,
-                                                         Modulation::QAM64};
-    for (int i = 0; i < kNumModulations; ++i) {
-        stages.modulators[static_cast<std::size_t>(i)] =
-            std::make_unique<QamModulator>(modulations[i]);
-    }
-    const FrameLayout layout(cfg.ofdm);
-    stages.ofdmTx = std::make_unique<OfdmModulator>(layout);
-    stages.ofdmRx = std::make_unique<OfdmDemodulator>(layout);
-    stages.channel = std::make_unique<AwgnChannel>();
-    stages.estimator = std::make_unique<IdealChannelEstimator>();
-    stages.noiseEstimator =
-        std::make_unique<GenieNoiseVarianceEstimator>(conv::noiseVarianceFromSnrDb(snrDb));
-    stages.equalizer = std::make_unique<IdentityEqualizer>();
-    stages.cqi = std::make_unique<ThrowingCqiEstimator>();
-    stages.policy = std::make_unique<FixedModulationPolicy>(cfg.la.fixedModulation);
-    return stages;
-}
-
 }  // namespace ofdm::phase2
