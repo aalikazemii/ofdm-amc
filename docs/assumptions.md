@@ -48,7 +48,7 @@ Change Log below and an entry in the next weekly report.
   0.29171 (300 Hz).
 - Demo profile uses an exponential PDP (5 taps, decay 1.5 samples).
 
-## Link adaptation defaults (frozen at DP2, implemented in Phase 3)
+## Link adaptation defaults (fixed at DP1, implemented in Phase 3)
 - target_per = 0.10 on 1040-bit packets; margin_db = 2.0; hysteresis_db = 1.0;
   feedback_delay_frames = 1 (the decision made after frame f is applied to frame f + 1).
 
@@ -78,3 +78,4 @@ A-13 Uncoded packets on EVA reach PER <= 10 % only at very high SNR (about 34 dB
 | 5 | assumptions.md | Added C1/C4/C8, SNR axis, channel and LA sections, A-13; reworded EVA statement | Phase 1 closeout review | Documentation only; no value or rule changed |
 | 2026-12-22 | docs | Specification Rev. 1.3, Phase 1 completion report Rev. 2.0 and planning package Rev. 1.0 added; old report archived under `docs/archive/phase1`; no change to interfaces, parameters or equations | Phase 1 documentation finalization | Documentation only |
 | 2026-12-23 | src/main.cpp | Removed the old CLI note `(simulation engine: Phase 2, WBS 2.7)`; `ofdm_sim --config FILE` without `--describe` or `--validate-only` now runs the simulation and writes the CSV and JSON result files | Activity 2.7 planned CLI change | CLI output and default run behaviour only; no convention, parameter or equation changed |
+| 2026-12-25 | docs | Documentation reduced to `assumptions.md`, `phase1.md`, `phase2.md` and the specification (PDF); test list moved to `tests/README.md`; earlier documents remain in the tag `v0.2-core` | Clean public repository | Documentation only |

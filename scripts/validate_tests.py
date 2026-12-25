@@ -10,7 +10,7 @@ checks the invariants that CMake and GoogleTest do not check for you:
   2. every TEST/TEST_P in the sources is discovered by the built binary;
   3. every discovered test maps back to a TEST/TEST_P declaration;
   4. test names are unique, nothing is DISABLED_ or GTEST_SKIP()ped;
-  5. every test is documented in docs/tests.md;
+  5. every test is documented in tests/README.md;
   6. every cli_* test has an EXIT code, valid regexes and existing fixtures;
   7. optionally: ctest --preset <preset> passes.
 
@@ -38,7 +38,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TESTS_DIR = REPO_ROOT / "tests"
 CMAKE_FILE = REPO_ROOT / "CMakeLists.txt"
-DOC_FILE = REPO_ROOT / "docs" / "tests.md"
+DOC_FILE = REPO_ROOT / "tests" / "README.md"
 
 CLI_KEYS = ("EXIT", "ARGS", "STDOUT_REGEX", "STDERR_REGEX", "STDOUT_FILE")
 TEST_RE = re.compile(r"\bTEST(_P|_F)?\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)")
@@ -369,13 +369,13 @@ def check_docs(
         if d.parameterised:
             continue
         if d.full_name not in doc_text:
-            report.fail("docs", f"{d.full_name} ({d.file}) is not documented in docs/tests.md")
+            report.fail("docs", f"{d.full_name} ({d.file}) is not documented in tests/README.md")
     for prefix, fixture in instantiations:
         if f"{prefix}/{fixture}" not in doc_text:
-            report.fail("docs", f"parameterised suite {prefix}/{fixture} is not documented in docs/tests.md")
+            report.fail("docs", f"parameterised suite {prefix}/{fixture} is not documented in tests/README.md")
     for t in cli:
         if t.name not in doc_text:
-            report.fail("docs", f"CLI test {t.name} is not documented in docs/tests.md")
+            report.fail("docs", f"CLI test {t.name} is not documented in tests/README.md")
 
 
 def check_cli(report: Report, cli: list[CliTest]) -> None:
