@@ -1,6 +1,6 @@
 # Tests
 
-214 tests run in every preset: 196 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+223 tests run in every preset: 205 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -300,6 +300,20 @@ New tests must be added to this list.
 | `PerfectCsi.ReceivedGridDividedByTheEstimate` | noise-free EPA and EVA frames: `Y / hEst` matches the sent grid on every active position within `1e-10` |
 | `PerfectCsi.WrongSizesThrow` | wrong `rxGrid` or `hEst` sizes throw `std::invalid_argument` |
 | `PerfectCsi.GoldenData` | every case, frame and position of `tests/golden/perfect_csi.json` within relative error `1e-9` |
+
+## `test_ls_estimator.cpp` (LsPilotEstimator)
+
+| Test | What it checks |
+|---|---|
+| `LsPilotEstimator.StraightLineIsExact` | pilot values from a straight line over the frequency index `l`: all 200 positions within `1e-12`, including around DC and at the edge |
+| `LsPilotEstimator.ConstantChannelIsExact` | a constant channel over all pilots gives the same estimate everywhere within `1e-12` |
+| `LsPilotEstimator.ExampleNextToDc` | pilots `1` at position 96 and `1 + 0.9j` at position 104 give `1 + 0.5j` at position 100 within `1e-14` |
+| `LsPilotEstimator.ExactAtThePilots` | a noise-free EVA fading frame recovers the true channel at the pilot positions within `1e-10` |
+| `LsPilotEstimator.SymbolsAreIndependent` | changing the pilots of symbol 3 changes only row 3 of the estimate |
+| `LsPilotEstimator.DataValuesHaveNoInfluence` | changing data bins and null bins leaves the estimate unchanged |
+| `LsPilotEstimator.NoiseFactor` | noise of variance 1 over 2000 frames: average `\|hEst\|^2` is 1, 0.5 and 4.28125 at positions 0, 4 and 199 within 5 % |
+| `LsPilotEstimator.WrongSizesThrow` | wrong buffer sizes and fewer than two pilots throw `std::invalid_argument` |
+| `LsPilotEstimator.GoldenData` | first and last symbol of every frame in `tests/golden/ls_estimation.json` within relative error `1e-9` |
 
 ## `test_monte_carlo_runner.cpp` (MonteCarloRunner)
 

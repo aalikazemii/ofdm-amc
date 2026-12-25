@@ -70,6 +70,7 @@ add_library(ofdm_core STATIC
     src/sim/result_writer.cpp
     src/sim/stage_factory.cpp
     src/rx/perfect_csi_estimator.cpp
+    src/rx/ls_pilot_estimator.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(ofdm_core PRIVATE
@@ -112,6 +113,7 @@ if(OFDM_BUILD_TESTS)
         tests/test_monte_carlo_runner.cpp
         tests/test_result_writer.cpp
         tests/test_perfect_csi.cpp
+        tests/test_ls_estimator.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
@@ -141,6 +143,9 @@ if(OFDM_BUILD_TESTS)
 
     add_executable(dump_3_1 tests/tools/phase3/dump_3_1.cpp)
     target_link_libraries(dump_3_1 PRIVATE ofdm_core ofdm_warnings)
+
+    add_executable(dump_3_2 tests/tools/phase3/dump_3_2.cpp)
+    target_link_libraries(dump_3_2 PRIVATE ofdm_core ofdm_warnings)
 
     function(ofdm_cli_test name)
       cmake_parse_arguments(A "" "EXIT;STDOUT_REGEX;STDERR_REGEX;STDOUT_FILE" "ARGS" ${ARGN})
