@@ -133,8 +133,24 @@ TEST(MonteCarloRunner, CallsBackAfterEachPoint) {
 TEST(MonteCarloRunner, RejectsMissingBlocks) {
     const ConfigPtr defaultFile = loadConfig(sourcePath("configs/default.json"));
     {
-        const ConfigPtr awgn = withChanges(defaultFile, [](SimConfig& c) { c.channel.type = "awgn"; });
-        ConfigPtr cfg = withChanges(awgn, [](SimConfig& c) { c.la.policy = "threshold"; });
+        ConfigPtr cfg = withChanges(defaultFile, [](SimConfig& c) {
+            c.receiver.estimator = "lmmse";
+            c.la.policy = "threshold";
+        });
+        try {
+            MonteCarloRunner runner(cfg);
+            FAIL() << "lmmse estimator must be rejected";
+        } catch (const ConfigError& e) {
+            const std::string message = e.what();
+            EXPECT_NE(message.find("receiver.estimator"), std::string::npos) << message;
+            EXPECT_NE(message.find("lmmse"), std::string::npos) << message;
+        }
+    }
+    {
+        ConfigPtr cfg = withChanges(defaultFile, [](SimConfig& c) {
+            c.receiver.estimator = "ls_linear";
+            c.la.policy = "threshold";
+        });
         try {
             MonteCarloRunner runner(cfg);
             FAIL() << "threshold policy must be rejected";
@@ -144,54 +160,13 @@ TEST(MonteCarloRunner, RejectsMissingBlocks) {
             EXPECT_NE(message.find("threshold"), std::string::npos) << message;
         }
     }
-    {
-        const ConfigPtr awgn = withChanges(defaultFile, [](SimConfig& c) { c.channel.type = "awgn"; });
-        const ConfigPtr fixed = withChanges(awgn, [](SimConfig& c) { c.la.policy = "fixed"; });
-        ConfigPtr cfg = withChanges(fixed, [](SimConfig& c) { c.receiver.estimator = "ls_linear"; });
-        try {
-            MonteCarloRunner runner(cfg);
-            FAIL() << "ls_linear estimator must be rejected";
-        } catch (const ConfigError& e) {
-            const std::string message = e.what();
-            EXPECT_NE(message.find("receiver.estimator"), std::string::npos) << message;
-            EXPECT_NE(message.find("ls_linear"), std::string::npos) << message;
-        }
-    }
-    {
-        const ConfigPtr awgn = withChanges(defaultFile, [](SimConfig& c) { c.channel.type = "awgn"; });
-        const ConfigPtr fixed = withChanges(awgn, [](SimConfig& c) { c.la.policy = "fixed"; });
-        const ConfigPtr perfect = withChanges(fixed, [](SimConfig& c) { c.receiver.estimator = "perfect"; });
-        ConfigPtr cfg = withChanges(perfect, [](SimConfig& c) { c.receiver.equalizer = "mmse"; });
-        try {
-            MonteCarloRunner runner(cfg);
-            FAIL() << "mmse equalizer must be rejected";
-        } catch (const ConfigError& e) {
-            const std::string message = e.what();
-            EXPECT_NE(message.find("receiver.equalizer"), std::string::npos) << message;
-            EXPECT_NE(message.find("mmse"), std::string::npos) << message;
-        }
-    }
-    {
-        const ConfigPtr awgn = withChanges(defaultFile, [](SimConfig& c) { c.channel.type = "awgn"; });
-        const ConfigPtr fixed = withChanges(awgn, [](SimConfig& c) { c.la.policy = "fixed"; });
-        const ConfigPtr perfect = withChanges(fixed, [](SimConfig& c) { c.receiver.estimator = "perfect"; });
-        ConfigPtr cfg = withChanges(perfect, [](SimConfig& c) { c.receiver.noiseVariance = "null_bins"; });
-        try {
-            MonteCarloRunner runner(cfg);
-            FAIL() << "null_bins noise variance must be rejected";
-        } catch (const ConfigError& e) {
-            const std::string message = e.what();
-            EXPECT_NE(message.find("receiver.noise_variance"), std::string::npos) << message;
-            EXPECT_NE(message.find("null_bins"), std::string::npos) << message;
-        }
-    }
     try {
         MonteCarloRunner runner(defaultFile);
-        FAIL() << "configs/default.json must be rejected in Phase 2";
+        FAIL() << "configs/default.json must be rejected because of the threshold policy";
     } catch (const ConfigError& e) {
         const std::string message = e.what();
-        EXPECT_NE(message.find("channel.type"), std::string::npos) << message;
-        EXPECT_NE(message.find("tdl"), std::string::npos) << message;
+        EXPECT_NE(message.find("link_adaptation.policy"), std::string::npos) << message;
+        EXPECT_NE(message.find("threshold"), std::string::npos) << message;
     }
 }
 

@@ -1,0 +1,45 @@
+{
+  "profile": "run_fading_ls_unbiased_64qam",
+  "seed": 303,
+  "ofdm": {
+    "n_fft": 64,
+    "n_active_subcarriers": 52,
+    "n_cp": 16,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 4,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 1024,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "tdl",
+    "pdp": "EXP",
+    "exp_taps": 5,
+    "exp_decay_samples": 1.5,
+    "doppler_hz": 70.0
+  },
+  "receiver": {
+    "estimator": "ls_linear",
+    "equalizer": "mmse_unbiased",
+    "noise_variance": "null_bins"
+  },
+  "link_adaptation": {
+    "policy": "fixed",
+    "fixed_modulation": 64
+  },
+  "sweep": {
+    "snr_db": [
+      18.0,
+      30.0,
+      6.0
+    ],
+    "min_packet_errors": 5,
+    "min_frames": 4,
+    "max_frames": 12
+  },
+  "output": {
+    "dir": "results/compare_3_3"
+  }
+}

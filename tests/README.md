@@ -1,6 +1,6 @@
 # Tests
 
-208 tests run in every preset: 190 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+240 tests run in every preset: 222 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -14,6 +14,7 @@ python3 scripts/validate_tests.py           # every test is registered and liste
 | `tests/golden/` | expected values from the Python reference |
 | `tests/data/` | wrong configurations and expected command-line output |
 | `tests/tools/phase2/` | small programs that write intermediate values for the comparison with Python |
+| `tests/tools/phase3/` | small programs that write intermediate values for the comparison with Python |
 
 New tests must be added to this list.
 
@@ -287,7 +288,64 @@ New tests must be added to this list.
 | `RunPoint.FixedModulationAllowsDelayZero` | fixed policy with `feedback_delay_frames=0` runs 10 frames in 16-QAM with no switches |
 | `RunPoint.GenieDelayThrows` | threshold policy with `feedback_delay_frames=0` throws `std::logic_error` before frames |
 | `RunPoint.ReceiverBlocksGetTheRightData` | test stages check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position |
-| `RunPoint.Placeholders` | ideal channel estimator writes 1, genie noise returns its constructor variance, identity equalizer copies `Y` and sets `postSnr=1/noiseVar`, CQI throws `std::logic_error`, fixed policy returns the configured modulation |
+| `RunPoint.Placeholders` | CQI throws `std::logic_error` and fixed policy returns the configured modulation |
+
+## `test_perfect_csi.cpp` (PerfectCsi)
+
+| Test | What it checks |
+|---|---|
+| `PerfectCsi.MatchesTheChannel` | EPA, EVA and the exponential profile: `hEst` equals `H[b_a]` exactly for every symbol and active position |
+| `PerfectCsi.AwgnIsOne` | every estimate position is exactly `1 + 0j` for the AWGN channel |
+| `PerfectCsi.AllSymbolsEqualNewValuesInEveryFrame` | the 14 symbol rows are equal, and `advanceFrame` produces the new channel in the next call |
+| `PerfectCsi.ReceivedGridDividedByTheEstimate` | noise-free EPA and EVA frames: `Y / hEst` matches the sent grid on every active position within `1e-10` |
+| `PerfectCsi.WrongSizesThrow` | wrong `rxGrid` or `hEst` sizes throw `std::invalid_argument` |
+| `PerfectCsi.GoldenData` | every case, frame and position of `tests/golden/perfect_csi.json` within relative error `1e-9` |
+
+## `test_ls_estimator.cpp` (LsPilotEstimator)
+
+| Test | What it checks |
+|---|---|
+| `LsPilotEstimator.StraightLineIsExact` | pilot values from a straight line over the frequency index `l`: all 200 positions within `1e-12`, including around DC and at the edge |
+| `LsPilotEstimator.ConstantChannelIsExact` | a constant channel over all pilots gives the same estimate everywhere within `1e-12` |
+| `LsPilotEstimator.ExampleNextToDc` | pilots `1` at position 96 and `1 + 0.9j` at position 104 give `1 + 0.5j` at position 100 within `1e-14` |
+| `LsPilotEstimator.ExactAtThePilots` | a noise-free EVA fading frame recovers the true channel at the pilot positions within `1e-10` |
+| `LsPilotEstimator.SymbolsAreIndependent` | changing the pilots of symbol 3 changes only row 3 of the estimate |
+| `LsPilotEstimator.DataValuesHaveNoInfluence` | changing data bins and null bins leaves the estimate unchanged |
+| `LsPilotEstimator.NoiseFactor` | noise of variance 1 over 2000 frames: average `\|hEst\|^2` is 1, 0.5 and 4.28125 at positions 0, 4 and 199 within 5 % |
+| `LsPilotEstimator.WrongSizesThrow` | wrong buffer sizes and fewer than two pilots throw `std::invalid_argument` |
+| `LsPilotEstimator.GoldenData` | first and last symbol of every frame in `tests/golden/ls_estimation.json` within relative error `1e-9` |
+
+## `test_noise_estimators.cpp` (NullBinNoiseEstimator, GenieNoiseVarianceEstimator)
+
+| Test | What it checks |
+|---|---|
+| `NullBinNoiseEstimator.NullBinsOnly` | value 2 on every null bin and 100 on every active bin gives an estimate of 4 |
+| `NullBinNoiseEstimator.Statistics` | variance 0.1 over 5000 frames: average within 1 % of 0.1 and standard deviation of the ratio between 0.032 and 0.040 |
+| `GenieNoiseVarianceEstimator.Genie` | returns its constructor value; negative, NaN and infinite values throw `std::invalid_argument` |
+| `NullBinNoiseEstimator.WrongSizesThrow` | wrong grid sizes throw `std::invalid_argument` |
+
+## `test_equalizers.cpp` (ZfEqualizer, Equalizers)
+
+| Test | What it checks |
+|---|---|
+| `ZfEqualizer.Example` | the worked example: ZF `0.6+0.2j`, MMSE `0.5+0.16667j`, unbiased MMSE `0.6+0.2j`, SNR 5 within `1e-14` |
+| `Equalizers.ZfAndUnbiasedMmseGiveIdenticalBits` | 100,000 subcarriers for each modulation at 0, 10, 20 and 30 dB, including 100 tiny channels and one zero channel: ZF and unbiased MMSE give identical bits |
+| `Equalizers.QpskIgnoresTheBias` | the same data for QPSK: ZF and plain MMSE give identical bits |
+| `Equalizers.PlainMmseChangesTheDecisionsOf16QamAnd64Qam` | the same data at 10 dB: plain MMSE differs from ZF in more than 1000 bits for 16-QAM and 64-QAM |
+| `Equalizers.SmallChannelValuesStayFinite` | `H = 1e-8`, `1e-8j`, 0 and `v = 0.1`, `1e-13`, 0: all equalisers give finite outputs and SNR |
+| `Equalizers.InvalidArgumentsThrow` | buffer size mismatches, floor <= 0, negative, NaN and infinite noise variance throw `std::invalid_argument` |
+| `Equalizers.GoldenData` | every entry of `single_values` and every case/frame noise variance in `tests/golden/equalizers.json` within relative error `1e-9` |
+
+## `test_fading_link.cpp` (FadingLink)
+
+| Test | What it checks |
+|---|---|
+| `FadingLink.NoErrorsWithoutNoise` | 300 dB, 200 frames, perfect CSI and ZF on EPA and EVA at 70 Hz: zero bit errors for all three modulations |
+| `FadingLink.InterpolationErrorOnEva` | 300 dB, 200 frames, LS and 64-QAM with `rho=0`: BER on EVA between `1e-3` and `3e-2`, on EPA below `1e-4` |
+| `FadingLink.QpskBerPerfectCsi` | EVA, `rho=0`, 10 dB, 5000 frames: BER `0.043565` within 10 % |
+| `FadingLink.QpskBerLs` | the same with LS and null-bin noise variance: BER `0.070713` within 10 % |
+| `FadingLink.SameChannelForBothReceivers` | same seed, perfect CSI and LS at 10 and 20 dB: LS has more bit errors |
+| `FadingLink.GoldenData` | the six `run_fading_*.json` configurations against `tests/golden/run_fading.json`: counters exact and decimal values within `1e-9` |
 
 ## `test_monte_carlo_runner.cpp` (MonteCarloRunner)
 
@@ -296,7 +354,7 @@ New tests must be added to this list.
 | `MonteCarloRunner.GoldenData` | the four configurations of `tests/golden/run_results.json` (`tests/golden/run/<name>.json`): every counter and usage value exact, `snr_db`, `ber`, `per`, `goodput_bps`, `spectral_efficiency` and the two Wilson bounds against the golden file |
 | `MonteCarloRunner.OrderDoesNotMatter` | running the points of `run_demo_qpsk.json` in reverse index order gives the same `PointResult` as `run()` |
 | `MonteCarloRunner.CallsBackAfterEachPoint` | `run(onPoint)` invokes the callback once per point, in SNR order |
-| `MonteCarloRunner.RejectsMissingBlocks` | each unsupported Phase 3 value (`channel.type=tdl`, `link_adaptation.policy=threshold`, `receiver.estimator=ls_linear`, `receiver.equalizer=mmse`, `receiver.noise_variance=null_bins`) and `configs/default.json` raise `ConfigError` naming the key and value; check order puts `channel.type` first |
+| `MonteCarloRunner.RejectsMissingBlocks` | only `receiver.estimator=lmmse` and `link_adaptation.policy=threshold` are rejected; the estimator check comes first, and `configs/default.json` is rejected because of its threshold policy |
 | `MonteCarloRunner.IndexOutOfRangeThrows` | `runPoint(pointCount())` and a larger index throw `std::out_of_range` |
 | `MonteCarloRunner.NullConfigThrows` | a null `ConfigPtr` throws `std::invalid_argument` |
 
@@ -329,7 +387,7 @@ New tests must be added to this list.
 | `cli_usage_exclusive` | `--config configs/default.json --describe --validate-only` | 2 | exit code only |
 | `cli_help` | `--help` | 0 | stdout matches `--config` |
 | `cli_run_small` | `--config <source>/tests/golden/run/run_demo_16qam_clean.json` from the build directory | 0 | stdout matches `run_demo_16qam_clean\.csv`; writes result files below the build directory |
-| `cli_run_not_available` | `--config <source>/configs/default.json` from the build directory | 1 | stderr matches `channel\.type` |
+| `cli_run_not_available` | `--config <source>/tests/golden/run/run_not_available.json` from the build directory | 1 | stderr matches `receiver\.estimator` |
 | `cli_run_bad_output` | `--config <source>/tests/golden/run/run_bad_output.json` from the build directory | 1 | stderr matches `output error` |
 | `cli_validate_awgn_qpsk` | `--config configs/awgn_qpsk.json --validate-only` | 0 | stdout matches `^OK: awgn_qpsk` |
 | `cli_validate_awgn_16qam` | `--config configs/awgn_16qam.json --validate-only` | 0 | stdout matches `^OK: awgn_16qam` |

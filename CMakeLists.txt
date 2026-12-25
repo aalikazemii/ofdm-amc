@@ -68,6 +68,11 @@ add_library(ofdm_core STATIC
     src/sim/link_simulator.cpp
     src/sim/monte_carlo_runner.cpp
     src/sim/result_writer.cpp
+    src/sim/stage_factory.cpp
+    src/rx/perfect_csi_estimator.cpp
+    src/rx/ls_pilot_estimator.cpp
+    src/rx/noise_estimators.cpp
+    src/rx/equalizers.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(ofdm_core PRIVATE
@@ -109,6 +114,11 @@ if(OFDM_BUILD_TESTS)
         tests/test_run_point.cpp
         tests/test_monte_carlo_runner.cpp
         tests/test_result_writer.cpp
+        tests/test_perfect_csi.cpp
+        tests/test_ls_estimator.cpp
+        tests/test_noise_estimators.cpp
+        tests/test_equalizers.cpp
+        tests/test_fading_link.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
@@ -135,6 +145,15 @@ if(OFDM_BUILD_TESTS)
 
     add_executable(dump_2_6 tests/tools/phase2/dump_2_6.cpp)
     target_link_libraries(dump_2_6 PRIVATE ofdm_core ofdm_warnings)
+
+    add_executable(dump_3_1 tests/tools/phase3/dump_3_1.cpp)
+    target_link_libraries(dump_3_1 PRIVATE ofdm_core ofdm_warnings)
+
+    add_executable(dump_3_2 tests/tools/phase3/dump_3_2.cpp)
+    target_link_libraries(dump_3_2 PRIVATE ofdm_core ofdm_warnings)
+
+    add_executable(dump_3_3 tests/tools/phase3/dump_3_3.cpp)
+    target_link_libraries(dump_3_3 PRIVATE ofdm_core ofdm_warnings)
 
     function(ofdm_cli_test name)
       cmake_parse_arguments(A "" "EXIT;STDOUT_REGEX;STDERR_REGEX;STDOUT_FILE" "ARGS" ${ARGN})
@@ -202,8 +221,8 @@ if(OFDM_BUILD_TESTS)
         ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_demo_qpsk.json
         STDERR_REGEX "\\[2/4\\] SNR 7 dB: 5 frames")
     ofdm_cli_test(cli_run_not_available EXIT 1
-        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/configs/default.json
-        STDERR_REGEX "channel\\.type")
+        ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_not_available.json
+        STDERR_REGEX "receiver\\.estimator")
     ofdm_cli_test(cli_run_bad_output EXIT 1
         ARGS --config ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/run/run_bad_output.json
         STDERR_REGEX "output error")

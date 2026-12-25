@@ -14,11 +14,11 @@ A link-level simulator in C++20. It sends packets through an OFDM link, counts t
 |---|---|---|
 | 1 | Planning, architecture, FFT, configuration, frame layout | done, [docs/phase1.md](docs/phase1.md) |
 | 2 | Packets, QPSK/16-QAM/64-QAM, OFDM, AWGN and fading channel, main loop | done, [docs/phase2.md](docs/phase2.md) |
-| 3 | Channel estimation, ZF and MMSE equalisers, adaptive modulation | next |
+| 3 | Channel estimation, ZF and MMSE equalisers, adaptive modulation | in progress |
 | 4 | Full simulations, profiling, optimisation | planned |
 | 5 | Final report and demonstration | planned |
 
-The program can currently simulate the AWGN channel with a fixed modulation. The fading channel is implemented and tested, but a simulation with fading needs the equaliser of Phase 3. Such a configuration is rejected with a clear message.
+The simulator can now simulate fading with a fixed modulation, using perfect CSI or LS channel estimation, and ZF or MMSE equalisation. Adaptive modulation is not available yet; a configuration that needs it is rejected with a clear message.
 
 ## Quick start
 
@@ -45,6 +45,10 @@ The results are written to the folder given by `output.dir` in the configuration
 scripts/check_all.sh              # build and test with GCC, Clang and the memory checks
 scripts/phase2/run_awgn.sh        # simulate the three AWGN curves and compare them with theory
 scripts/phase2/dp2_gate.sh        # all checks of Phase 2 (needs a clean Git working tree)
+scripts/phase3/compare_3_1.sh     # perfect CSI estimates against Python
+scripts/phase3/compare_3_2.sh     # LS estimates and error statistics against Python
+scripts/phase3/compare_3_3.sh     # noise variance, equalisers and fading runs against Python
+scripts/phase3/check_awgn_unchanged.sh  # Phase 2 AWGN results stay byte-identical
 ```
 
 The checks need only Python itself. The figure is optional and needs Matplotlib:
@@ -60,7 +64,7 @@ python3 -m venv .venv
 |---|---|
 | `include/ofdm/`, `src/` | the library `ofdm_core` and the program `ofdm_sim` |
 | `configs/` | simulation settings |
-| `tests/` | 208 automated tests, listed in [tests/README.md](tests/README.md) |
+| `tests/` | 240 automated tests, listed in [tests/README.md](tests/README.md) |
 | `python/ofdmlab/` | independent Python version of each block, used for comparison |
 | `scripts/` | build, comparison and validation scripts |
 | `docs/` | documentation |

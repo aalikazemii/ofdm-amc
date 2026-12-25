@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "../src/sim/phase2_placeholders.hpp"
+#include "../src/sim/stage_factory.hpp"
 #include "ofdm/core/config.hpp"
 #include "ofdm/core/conventions.hpp"
 #include "ofdm/core/types.hpp"
@@ -50,7 +51,7 @@ ConfigPtr sharedConfig(const SimConfig& cfg) { return std::make_shared<const Sim
 
 PointResult runClean(const ConfigPtr& cfg, double snrDb, std::uint64_t pointIndex,
                      std::unique_ptr<ILinkAdaptationPolicy> policy = {}) {
-    Stages stages = phase2::makePhase2Stages(*cfg, snrDb);
+    Stages stages = makeStages(*cfg, snrDb);
     if (policy) stages.policy = std::move(policy);
     LinkSimulator simulator(cfg, std::move(stages));
     return simulator.runPoint(snrDb, pointIndex);
@@ -198,7 +199,7 @@ TEST(RunPoint, GenieDelayThrows) {
     cfg.la.feedbackDelayFrames = 0;
     cfg.sweep.maxFrames = 5;
     const ConfigPtr ptr = sharedConfig(cfg);
-    Stages stages = phase2::makePhase2Stages(*ptr, 300.0);
+    Stages stages = makeStages(*ptr, 300.0);
     LinkSimulator simulator(ptr, std::move(stages));
     EXPECT_THROW(static_cast<void>(simulator.runPoint(300.0, 0)), std::logic_error);
 }
@@ -440,29 +441,7 @@ TEST(RunPoint, ReceiverBlocksGetTheRightData) {
 
 TEST(RunPoint, Placeholders) {
     constexpr std::size_t kCount = 8;
-    std::vector<cf64> rxGrid(kCount, cf64{7.0, -3.0});
-    std::vector<cf64> hEst(kCount, cf64{0.0, 0.0});
-    phase2::IdealChannelEstimator estimator;
-    estimator.estimate(rxGrid, hEst);
-    for (std::size_t i = 0; i < kCount; ++i) {
-        EXPECT_EQ(hEst[i], cf64(1.0, 0.0));
-        EXPECT_EQ(rxGrid[i], cf64(7.0, -3.0));
-    }
-
-    phase2::GenieNoiseVarianceEstimator noise(0.125);
-    EXPECT_DOUBLE_EQ(noise.estimate(rxGrid), 0.125);
-
-    std::vector<cf64> Y(kCount);
-    std::vector<cf64> H(kCount, cf64{1.0, 0.0});
-    std::vector<cf64> xHat(kCount, cf64{0.0, 0.0});
     std::vector<double> postSnr(kCount, 0.0);
-    for (std::size_t i = 0; i < kCount; ++i) Y[i] = cf64{static_cast<double>(i) + 1.0, -0.5};
-    phase2::IdentityEqualizer equalizer;
-    equalizer.equalize(Y, H, 0.25, xHat, postSnr);
-    for (std::size_t i = 0; i < kCount; ++i) {
-        EXPECT_EQ(xHat[i], Y[i]);
-        EXPECT_DOUBLE_EQ(postSnr[i], 4.0);
-    }
 
     phase2::ThrowingCqiEstimator cqi;
     EXPECT_THROW(static_cast<void>(cqi.effectiveSnrDb(postSnr, Modulation::QPSK)), std::logic_error);

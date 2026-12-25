@@ -1,0 +1,43 @@
+{
+  "profile": "run_fading_default_epa",
+  "seed": 306,
+  "ofdm": {
+    "n_fft": 256,
+    "n_active_subcarriers": 200,
+    "n_cp": 18,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 8,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 1024,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "tdl",
+    "pdp": "EPA",
+    "doppler_hz": 70.0
+  },
+  "receiver": {
+    "estimator": "perfect",
+    "equalizer": "mmse_unbiased",
+    "noise_variance": "genie"
+  },
+  "link_adaptation": {
+    "policy": "fixed",
+    "fixed_modulation": 64
+  },
+  "sweep": {
+    "snr_db": [
+      25.0,
+      25.0,
+      1.0
+    ],
+    "min_packet_errors": 5,
+    "min_frames": 4,
+    "max_frames": 4
+  },
+  "output": {
+    "dir": "results/compare_3_3"
+  }
+}

@@ -56,9 +56,9 @@ cp "$OUT/run_demo_qpsk.csv" "$OUT/first_run.txt"
 "$SIM" --config "$RUNS/run_demo_qpsk.json" > /dev/null 2>&1 && cmp -s "$OUT/first_run.txt" "$OUT/run_demo_qpsk.csv"
 result "same seed: second CSV file is byte-identical" $?
 
-"$SIM" --config configs/default.json > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
-[ $? -eq 1 ] && grep -q "channel.type" "$OUT/stderr.txt"
-result "default.json: exit code 1, message names channel.type" $?
+"$SIM" --config "$RUNS/run_not_available.json" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
+[ $? -eq 1 ] && grep -q "receiver.estimator" "$OUT/stderr.txt"
+result "missing block: exit code 1, message names the setting" $?
 
 "$SIM" --config configs/default.json --describe > "$OUT/stdout.txt" 2>&1 && grep -q "0.8175" "$OUT/stdout.txt"
 result "default.json --describe still works" $?
