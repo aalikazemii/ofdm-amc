@@ -23,16 +23,6 @@
 
 namespace ofdm::phase2 {
 
-/// Phase 2 placeholder; replaced by activities 3.1/3.2 (channel estimation).
-/// In AWGN H = 1, so writing 1 everywhere matches the real estimator.
-class IdealChannelEstimator final : public IChannelEstimator {
-public:
-    void estimate(std::span<const cf64> rxGrid, std::span<cf64> hEst) override {
-        (void)rxGrid;
-        std::fill(hEst.begin(), hEst.end(), cf64{1.0, 0.0});
-    }
-};
-
 /// Phase 2 placeholder; replaced by activity 3.3 (noise-variance estimation).
 class GenieNoiseVarianceEstimator final : public INoiseVarianceEstimator {
 public:

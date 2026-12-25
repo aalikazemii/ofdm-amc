@@ -442,13 +442,6 @@ TEST(RunPoint, ReceiverBlocksGetTheRightData) {
 TEST(RunPoint, Placeholders) {
     constexpr std::size_t kCount = 8;
     std::vector<cf64> rxGrid(kCount, cf64{7.0, -3.0});
-    std::vector<cf64> hEst(kCount, cf64{0.0, 0.0});
-    phase2::IdealChannelEstimator estimator;
-    estimator.estimate(rxGrid, hEst);
-    for (std::size_t i = 0; i < kCount; ++i) {
-        EXPECT_EQ(hEst[i], cf64(1.0, 0.0));
-        EXPECT_EQ(rxGrid[i], cf64(7.0, -3.0));
-    }
 
     phase2::GenieNoiseVarianceEstimator noise(0.125);
     EXPECT_DOUBLE_EQ(noise.estimate(rxGrid), 0.125);

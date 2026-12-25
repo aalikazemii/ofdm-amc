@@ -12,6 +12,7 @@
 #include "ofdm/phy/ofdm_demodulator.hpp"
 #include "ofdm/phy/ofdm_modulator.hpp"
 #include "ofdm/phy/qam_modulator.hpp"
+#include "ofdm/rx/perfect_csi_estimator.hpp"
 #include "phase2_placeholders.hpp"
 
 namespace ofdm {
@@ -51,7 +52,7 @@ Stages makeStages(const SimConfig& cfg, double snrDb) {
     stages.ofdmTx = std::make_unique<OfdmModulator>(layout);
     stages.ofdmRx = std::make_unique<OfdmDemodulator>(layout);
     stages.channel = std::make_unique<AwgnChannel>();
-    stages.estimator = std::make_unique<phase2::IdealChannelEstimator>();
+    stages.estimator = std::make_unique<PerfectCsiEstimator>(*stages.channel, layout);
     stages.noiseEstimator =
         std::make_unique<phase2::GenieNoiseVarianceEstimator>(conv::noiseVarianceFromSnrDb(snrDb));
     stages.equalizer = std::make_unique<phase2::IdentityEqualizer>();

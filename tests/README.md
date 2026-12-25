@@ -1,6 +1,6 @@
 # Tests
 
-208 tests run in every preset: 190 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+214 tests run in every preset: 196 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -14,6 +14,7 @@ python3 scripts/validate_tests.py           # every test is registered and liste
 | `tests/golden/` | expected values from the Python reference |
 | `tests/data/` | wrong configurations and expected command-line output |
 | `tests/tools/phase2/` | small programs that write intermediate values for the comparison with Python |
+| `tests/tools/phase3/` | small programs that write intermediate values for the comparison with Python |
 
 New tests must be added to this list.
 
@@ -287,7 +288,18 @@ New tests must be added to this list.
 | `RunPoint.FixedModulationAllowsDelayZero` | fixed policy with `feedback_delay_frames=0` runs 10 frames in 16-QAM with no switches |
 | `RunPoint.GenieDelayThrows` | threshold policy with `feedback_delay_frames=0` throws `std::logic_error` before frames |
 | `RunPoint.ReceiverBlocksGetTheRightData` | test stages check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position |
-| `RunPoint.Placeholders` | ideal channel estimator writes 1, genie noise returns its constructor variance, identity equalizer copies `Y` and sets `postSnr=1/noiseVar`, CQI throws `std::logic_error`, fixed policy returns the configured modulation |
+| `RunPoint.Placeholders` | genie noise returns its constructor variance, identity equalizer copies `Y` and sets `postSnr=1/noiseVar`, CQI throws `std::logic_error`, fixed policy returns the configured modulation |
+
+## `test_perfect_csi.cpp` (PerfectCsi)
+
+| Test | What it checks |
+|---|---|
+| `PerfectCsi.MatchesTheChannel` | EPA, EVA and the exponential profile: `hEst` equals `H[b_a]` exactly for every symbol and active position |
+| `PerfectCsi.AwgnIsOne` | every estimate position is exactly `1 + 0j` for the AWGN channel |
+| `PerfectCsi.AllSymbolsEqualNewValuesInEveryFrame` | the 14 symbol rows are equal, and `advanceFrame` produces the new channel in the next call |
+| `PerfectCsi.ReceivedGridDividedByTheEstimate` | noise-free EPA and EVA frames: `Y / hEst` matches the sent grid on every active position within `1e-10` |
+| `PerfectCsi.WrongSizesThrow` | wrong `rxGrid` or `hEst` sizes throw `std::invalid_argument` |
+| `PerfectCsi.GoldenData` | every case, frame and position of `tests/golden/perfect_csi.json` within relative error `1e-9` |
 
 ## `test_monte_carlo_runner.cpp` (MonteCarloRunner)
 
@@ -329,7 +341,7 @@ New tests must be added to this list.
 | `cli_usage_exclusive` | `--config configs/default.json --describe --validate-only` | 2 | exit code only |
 | `cli_help` | `--help` | 0 | stdout matches `--config` |
 | `cli_run_small` | `--config <source>/tests/golden/run/run_demo_16qam_clean.json` from the build directory | 0 | stdout matches `run_demo_16qam_clean\.csv`; writes result files below the build directory |
-| `cli_run_not_available` | `--config <source>/configs/default.json` from the build directory | 1 | stderr matches `channel\.type` |
+| `cli_run_not_available` | `--config <source>/tests/golden/run/run_not_available.json` from the build directory | 1 | stderr matches `receiver\.estimator` |
 | `cli_run_bad_output` | `--config <source>/tests/golden/run/run_bad_output.json` from the build directory | 1 | stderr matches `output error` |
 | `cli_validate_awgn_qpsk` | `--config configs/awgn_qpsk.json --validate-only` | 0 | stdout matches `^OK: awgn_qpsk` |
 | `cli_validate_awgn_16qam` | `--config configs/awgn_16qam.json --validate-only` | 0 | stdout matches `^OK: awgn_16qam` |
