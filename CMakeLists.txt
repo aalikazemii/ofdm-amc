@@ -73,6 +73,8 @@ add_library(ofdm_core STATIC
     src/rx/ls_pilot_estimator.cpp
     src/rx/noise_estimators.cpp
     src/rx/equalizers.cpp
+    src/link/qam_ber.cpp
+    src/link/effective_snr_estimator.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(ofdm_core PRIVATE
@@ -119,6 +121,8 @@ if(OFDM_BUILD_TESTS)
         tests/test_noise_estimators.cpp
         tests/test_equalizers.cpp
         tests/test_fading_link.cpp
+        tests/test_qam_ber.cpp
+        tests/test_effective_snr.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE

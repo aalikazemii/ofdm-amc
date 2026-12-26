@@ -1,6 +1,6 @@
 # Tests
 
-241 tests run in every preset: 223 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+255 tests run in every preset: 237 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -290,6 +290,30 @@ New tests must be added to this list.
 | `RunPoint.GenieDelayThrows` | threshold policy with `feedback_delay_frames=0` throws `std::logic_error` before frames |
 | `RunPoint.ReceiverBlocksGetTheRightData` | test stages check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position |
 | `RunPoint.Placeholders` | CQI throws `std::logic_error` and fixed policy returns the configured modulation |
+
+## `test_qam_ber.cpp` (QamBer)
+
+| Test | What it checks |
+|---|---|
+| `QamBer.ValuesOfTheTable` | `f_M` at 0, 10, 15, 20 and 25 dB equals the five table rows for QPSK, 16-QAM and 64-QAM within relative error `1e-4` |
+| `QamBer.Limits` | SNR 0 gives 0.5 within `1e-14` and infinity gives 0 for every modulation |
+| `QamBer.FallsWithTheSnr` | strictly smaller at every 0.5 dB step from -30 dB while the BER is above `1e-300` |
+| `QamBer.ForwardAndBack` | 0 to 25 dB in 0.25 dB steps: the inverse returns the SNR within `1e-9` dB while the BER is above `1e-300` |
+| `QamBer.InverseLimits` | BER 0.6 gives exactly -30 dB and BER 0 gives exactly 50 dB |
+| `QamBer.InvalidArgumentsThrow` | negative and NaN arguments throw `std::invalid_argument` in both functions |
+| `QamBer.GoldenData` | every `ber` and `inverse` entry of `tests/golden/adaptation.json`: each BER within relative error `1e-9`, SNR within `1e-9` dB |
+
+## `test_effective_snr.cpp` (EffectiveSnr)
+
+| Test | What it checks |
+|---|---|
+| `EffectiveSnr.EqualValues` | 2450 equal values at 5, 10, 15, 20 and 25 dB return the same SNR within `1e-6` dB |
+| `EffectiveSnr.Examples` | half 10 and half 20 dB gives 10.524/11.893/13.981 dB, half 15 and half 25 dB gives 15.181/15.777/17.294 dB within `1e-3` dB |
+| `EffectiveSnr.NeverAboveTheAverageSnr` | 200 random sets of 175 exponentially distributed values with mean SNR 0 to 30 dB never exceed the plain average SNR by more than `1e-9` dB |
+| `EffectiveSnr.OrderDoesNotMatter` | reversed values give the same result within `1e-9` dB |
+| `EffectiveSnr.AlwaysFinite` | all values 0, `1e-30`, `1e30`, or 0 mixed with `1e30`: finite and between -30 and 50 dB |
+| `EffectiveSnr.InvalidArgumentsThrow` | empty span, one negative value and one NaN throw `std::invalid_argument` |
+| `EffectiveSnr.GoldenData` | every `effective` entry of `tests/golden/adaptation.json` within `1e-9` dB |
 
 ## `test_perfect_csi.cpp` (PerfectCsi)
 
