@@ -52,7 +52,7 @@ scripts/phase3/compare_3_5.sh     # error rate, thresholds, effective SNR and ad
 scripts/phase3/run_calibration.sh # choose the margin of the adaptive modulation
 scripts/phase3/check_awgn_unchanged.sh  # Phase 2 AWGN results stay byte-identical
 scripts/phase3/run_dp3.sh         # Phase 3 validation simulations (about 4 million frames)
-scripts/phase3/dp3_gate.sh        # all checks of Phase 3 (needs a clean Git working tree)
+scripts/phase3/dp3_gate.sh        # all checks of decision point DP3 (needs a clean Git working tree)
 ```
 
 The checks need only Python itself. The figure is optional and needs Matplotlib:
@@ -68,7 +68,7 @@ python3 -m venv .venv
 |---|---|
 | `include/ofdm/`, `src/` | the library `ofdm_core` and the program `ofdm_sim` |
 | `configs/` | simulation settings |
-| `tests/` | 270 automated tests, listed in [tests/README.md](tests/README.md) |
+| `tests/` | 271 automated tests, listed in [tests/README.md](tests/README.md) |
 | `python/ofdmlab/` | independent Python version of each block, used for comparison |
 | `scripts/` | build, comparison and validation scripts |
 | `docs/` | documentation |

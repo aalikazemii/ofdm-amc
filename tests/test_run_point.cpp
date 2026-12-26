@@ -408,6 +408,26 @@ TEST(RunPoint, NewPointStartsWithQpsk) {
     EXPECT_EQ(sent[3], Modulation::QPSK);
 }
 
+TEST(RunPoint, NewPointResetsThePolicy) {
+    SimConfig cfg = baseConfig();
+    cfg.la.policy = "threshold";
+    cfg.la.marginDb = 3.0;
+    cfg.la.hysteresisDb = 1.0;
+    cfg.la.feedbackDelayFrames = 0;
+    cfg.sweep.minFrames = 3;
+    cfg.sweep.maxFrames = 3;
+    cfg.sweep.minPacketErrors = 1;
+    const ConfigPtr ptr = sharedConfig(cfg);
+    LinkSimulator simulator(ptr, makeStages(*ptr, 40.0));
+    EXPECT_EQ(simulator.runPoint(40.0, 0).usage[2], 3);
+
+    // 27.8 dB is between T = 27.29 and T + hysteresis = 28.29 of 64-QAM: a policy that still
+    // remembers the first point would stay at 64-QAM, a new policy moves up to 16-QAM only.
+    const PointResult second = simulator.runPoint(27.8, 1);
+    EXPECT_EQ(second.usage[1], 3);
+    EXPECT_EQ(second.usage[2], 0);
+}
+
 class CheckingModulator final : public IModulator {
 public:
     CheckingModulator(Modulation modulation, std::size_t dataCount)

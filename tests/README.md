@@ -1,6 +1,6 @@
 # Tests
 
-270 tests run in every preset: 252 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+271 tests run in every preset: 253 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -291,6 +291,7 @@ New tests must be added to this list.
 | `RunPoint.GenieSelectsOncePerFrame` | genie path with a counting policy: `select` is called once per frame with 175 values and before the mapper |
 | `RunPoint.FirstFramesUseQpskWithDelayTen` | AWGN at 300 dB with delay 10 over 15 frames: 10 QPSK frames followed by 5 64-QAM frames |
 | `RunPoint.NewPointStartsWithQpsk` | two `runPoint` calls on one `LinkSimulator` at high SNR: the first frame of the second call is QPSK again |
+| `RunPoint.NewPointResetsThePolicy` | A second point on the same simulator does not remember the modulation of the first point |
 | `RunPoint.ReceiverBlocksGetTheRightData` | test stages with `EffectiveSnrEstimator` check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position |
 
 ## `test_qam_ber.cpp` (QamBer)
