@@ -1,6 +1,6 @@
 # Tests
 
-240 tests run in every preset: 222 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+241 tests run in every preset: 223 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -43,6 +43,7 @@ New tests must be added to this list.
 | Test | What it checks |
 |---|---|
 | `Config.ShippedConfigsValid` | both `configs/default.json` and `demo.json` load without throwing |
+| `Config.Phase3ConfigsValid` | every `configs/phase3/*.json` (17 files) loads without throwing and its `profile` equals the file name without `.json` |
 | `Config.Immutability` | `decltype(loadConfig(...))` is exactly `std::shared_ptr<const SimConfig>` at compile time |
 | `Config.RoundTrip` | JSON→config→JSON equals the first JSON for default and demo (key-by-key, including numeric types) |
 | `Config.DerivedDefault` | all default timing/counts/efficiency/rho/maxDelay and `PerMod` values |
