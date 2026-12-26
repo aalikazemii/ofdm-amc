@@ -1,0 +1,43 @@
+{
+  "profile": "dp3_epa_16qam_mmse",
+  "seed": 20261231,
+  "ofdm": {
+    "n_fft": 256,
+    "n_active_subcarriers": 200,
+    "n_cp": 18,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 8,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 1024,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "tdl",
+    "pdp": "EPA",
+    "rho": 0.0
+  },
+  "receiver": {
+    "estimator": "perfect",
+    "equalizer": "mmse",
+    "noise_variance": "genie"
+  },
+  "link_adaptation": {
+    "policy": "fixed",
+    "fixed_modulation": 16
+  },
+  "sweep": {
+    "snr_db": [
+      10.0,
+      30.0,
+      10.0
+    ],
+    "min_packet_errors": 1,
+    "min_frames": 40000,
+    "max_frames": 40000
+  },
+  "output": {
+    "dir": "results/dp3"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "profile": "run_adaptive_small_packets",
+  "seed": 37,
+  "ofdm": {
+    "n_fft": 64,
+    "n_active_subcarriers": 52,
+    "n_cp": 16,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 4,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 8,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "tdl",
+    "pdp": "EXP",
+    "exp_taps": 5,
+    "exp_decay_samples": 1.5,
+    "rho": 0.8
+  },
+  "receiver": {
+    "estimator": "ls_linear",
+    "equalizer": "zf",
+    "noise_variance": "null_bins"
+  },
+  "link_adaptation": {
+    "policy": "threshold",
+    "target_per": 0.1,
+    "margin_db": 1.0,
+    "hysteresis_db": 0.5,
+    "feedback_delay_frames": 1
+  },
+  "sweep": {
+    "snr_db": [
+      14.0,
+      24.0,
+      5.0
+    ],
+    "min_packet_errors": 1,
+    "min_frames": 40,
+    "max_frames": 40
+  },
+  "output": {
+    "dir": "results/compare_3_5"
+  }
+}

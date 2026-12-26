@@ -1,0 +1,46 @@
+{
+  "profile": "calibration_margin2",
+  "seed": 20270101,
+  "ofdm": {
+    "n_fft": 256,
+    "n_active_subcarriers": 200,
+    "n_cp": 18,
+    "n_symbols_per_frame": 14,
+    "pilot_spacing": 8,
+    "subcarrier_spacing_hz": 15000.0
+  },
+  "packet": {
+    "payload_bits_per_packet": 1024,
+    "crc": "crc16_ccitt"
+  },
+  "channel": {
+    "type": "tdl",
+    "pdp": "EPA",
+    "doppler_hz": 70.0
+  },
+  "receiver": {
+    "estimator": "ls_linear",
+    "equalizer": "zf",
+    "noise_variance": "null_bins"
+  },
+  "link_adaptation": {
+    "policy": "threshold",
+    "target_per": 0.1,
+    "margin_db": 2.0,
+    "hysteresis_db": 1.0,
+    "feedback_delay_frames": 1
+  },
+  "sweep": {
+    "snr_db": [
+      25.0,
+      36.0,
+      2.75
+    ],
+    "min_packet_errors": 1,
+    "min_frames": 40000,
+    "max_frames": 40000
+  },
+  "output": {
+    "dir": "results/calibration"
+  }
+}
