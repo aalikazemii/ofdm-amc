@@ -24,8 +24,8 @@ TARGET = 1e-3
 
 
 class Report:
-    def __init__(self):
-        self.items = []
+    def __init__(self, title="DP3 SIMULATIONS"):
+        self.title, self.items = title, []
 
     def add(self, name, ok, text):
         self.items.append((name, ok, text))
@@ -35,7 +35,7 @@ class Report:
         for name, ok, text in self.items:
             print(f"  {'PASS' if ok else 'FAIL'}  {name:<64}{text}")
         ok = all(i[1] for i in self.items)
-        print(f"\n{'DP3 SIMULATIONS: ALL LIMITS MET' if ok else 'DP3 SIMULATIONS: LIMIT MISSED'}")
+        print(f"\n{self.title}: {'ALL LIMITS MET' if ok else 'LIMIT MISSED'}")
         return 0 if ok else 1
 
 
