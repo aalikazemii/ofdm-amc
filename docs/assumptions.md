@@ -54,6 +54,14 @@ Change Log below and an entry in the next weekly report.
 - The margin is the smallest of 1, 2, 3 and 4 dB whose PER is at most 9.5 % at every
   calibration point on EPA at 70 Hz (800,000 frames, separate seeds from the final test).
 
+## Adaptive modulation
+- The inverse of `f_M`, `qamSnrDbForBer`, is always between -30 and 50 dB.
+- With `feedback_delay_frames = 0` the genie selects the modulation of frame `f` from the
+  true channel at the 175 data subcarrier positions before that frame is sent.
+- `switches` counts the changes of modulation between consecutive frames. With `d = 0` the
+  first frame has no predecessor; with `d >= 1` the change decided after a frame is counted
+  when it enters the feedback queue, including the decision after the last frame.
+
 ## Receiver, special cases
 With `P = |H|^2`, noise variance `v` and `floor = receiver.zf_floor` (default `1e-12`):
 - ZF denominator lower limit: `max(P, floor)`.
