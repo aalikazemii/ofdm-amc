@@ -8,13 +8,17 @@ A link-level simulator in C++20. It sends packets through an OFDM link, counts t
 
 **Result of Phase 2:** in AWGN, the simulated BER agrees with theory within 0.074 dB at all 41 tested SNR values.
 
+![Goodput of the adaptive link and of the fixed modulations](docs/images/adaptive_goodput.png)
+
+**Result of Phase 3:** on EPA at a mean SNR of 25 to 36 dB, the adaptive link loses at most 9.0 % of the packets (target 10 %), and its goodput is 97 to 112 % of the best fixed modulation.
+
 ## Status
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Planning, architecture, FFT, configuration, frame layout | done, [docs/phase1.md](docs/phase1.md) |
 | 2 | Packets, QPSK/16-QAM/64-QAM, OFDM, AWGN and fading channel, main loop | done, [docs/phase2.md](docs/phase2.md) |
-| 3 | Channel estimation, ZF and MMSE equalisers, adaptive modulation | in progress |
+| 3 | Channel estimation, ZF and MMSE equalisers, adaptive modulation | done, [docs/phase3.md](docs/phase3.md) |
 | 4 | Full simulations, profiling, optimisation | planned |
 | 5 | Final report and demonstration | planned |
 
@@ -53,6 +57,8 @@ scripts/phase3/run_calibration.sh # choose the margin of the adaptive modulation
 scripts/phase3/check_awgn_unchanged.sh  # Phase 2 AWGN results stay byte-identical
 scripts/phase3/run_dp3.sh         # Phase 3 validation simulations (about 4 million frames)
 scripts/phase3/dp3_gate.sh        # all checks of decision point DP3 (needs a clean Git working tree)
+scripts/phase3/run_dp4.sh         # comparison of adaptive and fixed modulation (about 7.5 million frames)
+scripts/phase3/dp4_gate.sh        # all checks of decision point DP4 (needs a clean Git working tree)
 ```
 
 The checks need only Python itself. The figure is optional and needs Matplotlib:
@@ -80,6 +86,7 @@ python3 -m venv .venv
 | [docs/assumptions.md](docs/assumptions.md) | conventions, default values, assumptions, change log |
 | [docs/phase1.md](docs/phase1.md) | everything about Phase 1 |
 | [docs/phase2.md](docs/phase2.md) | everything about Phase 2 |
+| [docs/phase3.md](docs/phase3.md) | everything about Phase 3 |
 | [docs/specification.pdf](docs/specification.pdf) | all equations and rules |
 
 Libraries and their licences are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
