@@ -1,6 +1,6 @@
 # Tests
 
-255 tests run in every preset: 237 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+265 tests run in every preset: 247 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -314,6 +314,21 @@ New tests must be added to this list.
 | `EffectiveSnr.AlwaysFinite` | all values 0, `1e-30`, `1e30`, or 0 mixed with `1e30`: finite and between -30 and 50 dB |
 | `EffectiveSnr.InvalidArgumentsThrow` | empty span, one negative value and one NaN throw `std::invalid_argument` |
 | `EffectiveSnr.GoldenData` | every `effective` entry of `tests/golden/adaptation.json` within `1e-9` dB |
+
+## `test_policy.cpp` (Thresholds, ThresholdPolicy, FixedPolicy)
+
+| Test | What it checks |
+|---|---|
+| `Thresholds.Values` | PER 0.10 and 1040 bits gives 11.4009, 18.2174 and 24.2930 dB within `1e-4` dB; a margin of 3 adds exactly 3 |
+| `Thresholds.InvalidArgumentsThrow` | target PER outside (0, 1) or NaN, packet bits below 1, and a non-finite margin throw `std::invalid_argument` |
+| `ThresholdPolicy.Example` | the nine-frame table of the specification: every decision exact |
+| `ThresholdPolicy.ValueOnTheLimitCounts` | thresholds 14, 21, 27 with hysteresis 1: 22.0 moves up to 16-QAM and 21.0 stays there |
+| `ThresholdPolicy.DirectStepTo64Qam` | QPSK moves directly to 64-QAM although 16-QAM is below its condition |
+| `ThresholdPolicy.EachModulationUsesItsOwnValue` | only the requested modulation's own value is compared with its threshold |
+| `ThresholdPolicy.ResetStartsWithQpsk` | after 64-QAM and `reset()`, a value between the 16-QAM threshold and threshold plus hysteresis gives QPSK |
+| `ThresholdPolicy.InvalidArgumentsThrow` | non-finite or non-increasing thresholds and negative or non-finite hysteresis throw `std::invalid_argument` |
+| `ThresholdPolicy.GoldenData` | every `policy` entry of `tests/golden/adaptation.json`: every decision exact |
+| `FixedPolicy.AlwaysTheSame` | every input, also after `reset()`, returns the configured modulation |
 
 ## `test_perfect_csi.cpp` (PerfectCsi)
 
