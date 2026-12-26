@@ -48,9 +48,19 @@ Change Log below and an entry in the next weekly report.
   0.29171 (300 Hz).
 - Demo profile uses an exponential PDP (5 taps, decay 1.5 samples).
 
-## Link adaptation defaults (fixed at DP1, implemented in Phase 3)
-- target_per = 0.10 on 1040-bit packets; margin_db = 2.0; hysteresis_db = 1.0;
+## Link adaptation defaults (fixed at DP1)
+- target_per = 0.10 on 1040-bit packets; margin_db = 3.0; hysteresis_db = 1.0;
   feedback_delay_frames = 1 (the decision made after frame f is applied to frame f + 1).
+- The margin is the smallest of 1, 2, 3 and 4 dB whose PER is at most 9.5 % at every
+  calibration point on EPA at 70 Hz (800,000 frames, separate seeds from the final test).
+
+## Adaptive modulation
+- The inverse of `f_M`, `qamSnrDbForBer`, is always between -30 and 50 dB.
+- With `feedback_delay_frames = 0` the genie selects the modulation of frame `f` from the
+  true channel at the 175 data subcarrier positions before that frame is sent.
+- `switches` counts the changes of modulation between consecutive frames. With `d = 0` the
+  first frame has no predecessor; with `d >= 1` the change decided after a frame is counted
+  when it enters the feedback queue, including the decision after the last frame.
 
 ## Receiver, special cases
 With `P = |H|^2`, noise variance `v` and `floor = receiver.zf_floor` (default `1e-12`):
@@ -87,3 +97,5 @@ A-13 Uncoded packets on EVA reach PER <= 10 % only at very high SNR (about 34 dB
 | 2026-12-23 | src/main.cpp | Removed the old CLI note `(simulation engine: Phase 2, WBS 2.7)`; `ofdm_sim --config FILE` without `--describe` or `--validate-only` now runs the simulation and writes the CSV and JSON result files | Activity 2.7 planned CLI change | CLI output and default run behaviour only; no convention, parameter or equation changed |
 | 2026-12-25 | docs | Documentation reduced to `assumptions.md`, `phase1.md`, `phase2.md` and the specification (PDF); test list moved to `tests/README.md`; earlier documents remain in the tag `v0.2-core` | Clean public repository | Documentation only |
 | 2026-12-25 | Receiver | Lower limits of the equalisers and of the noise variance fixed | Cases left open by the specification | No effect on the results of Phase 2 |
+| 2026-12-26 | Link adaptation | Decisions before activity 3.5: (D1) PER <= 10 % is tested on EPA, 70 Hz, at mean SNR 25 to 36 dB; below 25 dB, PER, goodput and outage are reported; (D2) the starting margin is 3 dB, and the final margin comes from a calibration with separate seeds: smallest of 1, 2, 3, 4 dB with PER <= 9.5 % at every point; (D3) the 30 % rule for the hysteresis is tested on EPA, 10 Hz, at 20, 25 and 30 dB | In deep fades even QPSK fails; no adaptation can meet the target at low mean SNR | Acceptance criteria of DP4; proposed values, answer of the supervisor open |
+| 2026-12-26 | Link adaptation | Calibrated `margin_db` in `configs/default.json` set to 3.0 dB: largest PER 8.84 % at 25 dB for 3 dB, against 12.69 % for the next smaller margin of 2 dB; the default in the header stays 2.0 because headers are frozen | Activity 3.5 calibration, smallest margin with PER <= 9.5 % at every point | Only the default configuration's margin changes; no rule or equation changed |

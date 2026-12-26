@@ -146,28 +146,15 @@ TEST(MonteCarloRunner, RejectsMissingBlocks) {
             EXPECT_NE(message.find("lmmse"), std::string::npos) << message;
         }
     }
-    {
-        ConfigPtr cfg = withChanges(defaultFile, [](SimConfig& c) {
-            c.receiver.estimator = "ls_linear";
-            c.la.policy = "threshold";
-        });
-        try {
-            MonteCarloRunner runner(cfg);
-            FAIL() << "threshold policy must be rejected";
-        } catch (const ConfigError& e) {
-            const std::string message = e.what();
-            EXPECT_NE(message.find("link_adaptation.policy"), std::string::npos) << message;
-            EXPECT_NE(message.find("threshold"), std::string::npos) << message;
-        }
-    }
-    try {
+    EXPECT_NO_THROW({
         MonteCarloRunner runner(defaultFile);
-        FAIL() << "configs/default.json must be rejected because of the threshold policy";
-    } catch (const ConfigError& e) {
-        const std::string message = e.what();
-        EXPECT_NE(message.find("link_adaptation.policy"), std::string::npos) << message;
-        EXPECT_NE(message.find("threshold"), std::string::npos) << message;
-    }
+        (void)runner;
+    });
+    const ConfigPtr demoFile = loadConfig(sourcePath("configs/demo.json"));
+    EXPECT_NO_THROW({
+        MonteCarloRunner runner(demoFile);
+        (void)runner;
+    });
 }
 
 TEST(MonteCarloRunner, IndexOutOfRangeThrows) {

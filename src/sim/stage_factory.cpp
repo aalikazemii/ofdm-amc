@@ -1,6 +1,7 @@
 // Stage factory implementation. Spec: Phase 3 (WBS 3.1-3.3).
 #include "stage_factory.hpp"
 
+#include <array>
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -14,22 +15,20 @@
 #include "ofdm/phy/ofdm_demodulator.hpp"
 #include "ofdm/phy/ofdm_modulator.hpp"
 #include "ofdm/phy/qam_modulator.hpp"
+#include "ofdm/link/effective_snr_estimator.hpp"
+#include "ofdm/link/fixed_policy.hpp"
+#include "ofdm/link/threshold_policy.hpp"
 #include "ofdm/rx/equalizers.hpp"
 #include "ofdm/rx/ls_pilot_estimator.hpp"
 #include "ofdm/rx/noise_estimators.hpp"
 #include "ofdm/rx/perfect_csi_estimator.hpp"
-#include "phase2_placeholders.hpp"
 
 namespace ofdm {
 
 void requireAvailable(const SimConfig& c) {
-    if (c.receiver.estimator != "perfect" && c.receiver.estimator != "ls_linear") {
+    if (c.receiver.estimator == "lmmse") {
         throw ConfigError("receiver.estimator '" + c.receiver.estimator +
-                          "' is not available yet: channel estimation needs Phase 3");
-    }
-    if (c.la.policy != "fixed") {
-        throw ConfigError("link_adaptation.policy '" + c.la.policy +
-                          "' is not available yet: adaptive modulation needs Phase 3");
+                          "' is an optional extension and is not available");
     }
 }
 
@@ -87,8 +86,17 @@ Stages makeStages(const SimConfig& cfg, double snrDb) {
         throw ConfigError("receiver.equalizer '" + cfg.receiver.equalizer + "' is not available");
     }
 
-    stages.cqi = std::make_unique<phase2::ThrowingCqiEstimator>();
-    stages.policy = std::make_unique<phase2::FixedModulationPolicy>(cfg.la.fixedModulation);
+    stages.cqi = std::make_unique<EffectiveSnrEstimator>();
+    if (cfg.la.policy == "fixed") {
+        stages.policy = std::make_unique<FixedPolicy>(cfg.la.fixedModulation);
+    } else if (cfg.la.policy == "threshold") {
+        const std::array<double, 3> thresholds = switchingThresholdsDb(
+            cfg.la.targetPer, cfg.la.marginDb, cfg.packet.packetBits());
+        stages.policy = std::make_unique<ThresholdPolicy>(*stages.cqi, thresholds,
+                                                          cfg.la.hysteresisDb);
+    } else {
+        throw ConfigError("link_adaptation.policy '" + cfg.la.policy + "' is not available");
+    }
     return stages;
 }
 

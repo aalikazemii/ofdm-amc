@@ -73,6 +73,9 @@ add_library(ofdm_core STATIC
     src/rx/ls_pilot_estimator.cpp
     src/rx/noise_estimators.cpp
     src/rx/equalizers.cpp
+    src/link/qam_ber.cpp
+    src/link/effective_snr_estimator.cpp
+    src/link/threshold_policy.cpp
 )
 target_include_directories(ofdm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(ofdm_core PRIVATE
@@ -119,6 +122,10 @@ if(OFDM_BUILD_TESTS)
         tests/test_noise_estimators.cpp
         tests/test_equalizers.cpp
         tests/test_fading_link.cpp
+        tests/test_qam_ber.cpp
+        tests/test_effective_snr.cpp
+        tests/test_policy.cpp
+        tests/test_adaptive_link.cpp
     )
     target_link_libraries(unit_tests PRIVATE GTest::gtest_main ofdm_core ofdm_warnings)
     target_compile_definitions(unit_tests PRIVATE
@@ -154,6 +161,12 @@ if(OFDM_BUILD_TESTS)
 
     add_executable(dump_3_3 tests/tools/phase3/dump_3_3.cpp)
     target_link_libraries(dump_3_3 PRIVATE ofdm_core ofdm_warnings)
+
+    add_executable(estimation_mse tests/tools/phase3/estimation_mse.cpp)
+    target_link_libraries(estimation_mse PRIVATE ofdm_core ofdm_warnings)
+
+    add_executable(dump_3_5 tests/tools/phase3/dump_3_5.cpp)
+    target_link_libraries(dump_3_5 PRIVATE ofdm_core ofdm_warnings)
 
     function(ofdm_cli_test name)
       cmake_parse_arguments(A "" "EXIT;STDOUT_REGEX;STDERR_REGEX;STDOUT_FILE" "ARGS" ${ARGN})

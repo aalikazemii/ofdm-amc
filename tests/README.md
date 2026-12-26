@@ -1,6 +1,6 @@
 # Tests
 
-240 tests run in every preset: 222 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
+271 tests run in every preset: 253 unit tests (GoogleTest) and 18 command-line tests (`cli_*`).
 
 ```sh
 ctest --preset release                      # all tests
@@ -43,6 +43,7 @@ New tests must be added to this list.
 | Test | What it checks |
 |---|---|
 | `Config.ShippedConfigsValid` | both `configs/default.json` and `demo.json` load without throwing |
+| `Config.Phase3ConfigsValid` | every `configs/phase3/*.json` (17 files) loads without throwing and its `profile` equals the file name without `.json` |
 | `Config.Immutability` | `decltype(loadConfig(...))` is exactly `std::shared_ptr<const SimConfig>` at compile time |
 | `Config.RoundTrip` | JSON→config→JSON equals the first JSON for default and demo (key-by-key, including numeric types) |
 | `Config.DerivedDefault` | all default timing/counts/efficiency/rho/maxDelay and `PerMod` values |
@@ -286,9 +287,51 @@ New tests must be added to this list.
 | `RunPoint.EveryPointHasItsOwnStream` | point indices 0 and 1 at the same 10 dB SNR give different bit errors |
 | `RunPoint.FeedbackDelay` | threshold policy with a cycling QPSK/16-QAM/64-QAM test policy, 9 noise-free frames: delays 1, 2, 3 give usage (4,3,2)/(5,2,2)/(5,2,2) and switches 8/7/6 |
 | `RunPoint.FixedModulationAllowsDelayZero` | fixed policy with `feedback_delay_frames=0` runs 10 frames in 16-QAM with no switches |
-| `RunPoint.GenieDelayThrows` | threshold policy with `feedback_delay_frames=0` throws `std::logic_error` before frames |
-| `RunPoint.ReceiverBlocksGetTheRightData` | test stages check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position |
-| `RunPoint.Placeholders` | CQI throws `std::logic_error` and fixed policy returns the configured modulation |
+| `RunPoint.GenieUsesTheChannelOfTheSameFrame` | alternating flat gains 1 and 0.3, 25 dB, margin 3, perfect CSI, 10 frames: `d=0` gives 5 16-QAM and 5 QPSK frames, 9 switches and zero bit errors; `d=1` gives 5/5 frames, 10 switches and more than 100 bit errors |
+| `RunPoint.GenieSelectsOncePerFrame` | genie path with a counting policy: `select` is called once per frame with 175 values and before the mapper |
+| `RunPoint.FirstFramesUseQpskWithDelayTen` | AWGN at 300 dB with delay 10 over 15 frames: 10 QPSK frames followed by 5 64-QAM frames |
+| `RunPoint.NewPointStartsWithQpsk` | two `runPoint` calls on one `LinkSimulator` at high SNR: the first frame of the second call is QPSK again |
+| `RunPoint.NewPointResetsThePolicy` | A second point on the same simulator does not remember the modulation of the first point |
+| `RunPoint.ReceiverBlocksGetTheRightData` | test stages with `EffectiveSnrEstimator` check every span size and that `yData` contains the received data symbols while `hData` contains the estimate at the data positions, using distinct values per position |
+
+## `test_qam_ber.cpp` (QamBer)
+
+| Test | What it checks |
+|---|---|
+| `QamBer.ValuesOfTheTable` | `f_M` at 0, 10, 15, 20 and 25 dB equals the five table rows for QPSK, 16-QAM and 64-QAM within relative error `1e-4` |
+| `QamBer.Limits` | SNR 0 gives 0.5 within `1e-14` and infinity gives 0 for every modulation |
+| `QamBer.FallsWithTheSnr` | strictly smaller at every 0.5 dB step from -30 dB while the BER is above `1e-300` |
+| `QamBer.ForwardAndBack` | 0 to 25 dB in 0.25 dB steps: the inverse returns the SNR within `1e-9` dB while the BER is above `1e-300` |
+| `QamBer.InverseLimits` | BER 0.6 gives exactly -30 dB and BER 0 gives exactly 50 dB |
+| `QamBer.InvalidArgumentsThrow` | negative and NaN arguments throw `std::invalid_argument` in both functions |
+| `QamBer.GoldenData` | every `ber` and `inverse` entry of `tests/golden/adaptation.json`: each BER within relative error `1e-9`, SNR within `1e-9` dB |
+
+## `test_effective_snr.cpp` (EffectiveSnr)
+
+| Test | What it checks |
+|---|---|
+| `EffectiveSnr.EqualValues` | 2450 equal values at 5, 10, 15, 20 and 25 dB return the same SNR within `1e-6` dB |
+| `EffectiveSnr.Examples` | half 10 and half 20 dB gives 10.524/11.893/13.981 dB, half 15 and half 25 dB gives 15.181/15.777/17.294 dB within `1e-3` dB |
+| `EffectiveSnr.NeverAboveTheAverageSnr` | 200 random sets of 175 exponentially distributed values with mean SNR 0 to 30 dB never exceed the plain average SNR by more than `1e-9` dB |
+| `EffectiveSnr.OrderDoesNotMatter` | reversed values give the same result within `1e-9` dB |
+| `EffectiveSnr.AlwaysFinite` | all values 0, `1e-30`, `1e30`, or 0 mixed with `1e30`: finite and between -30 and 50 dB |
+| `EffectiveSnr.InvalidArgumentsThrow` | empty span, one negative value and one NaN throw `std::invalid_argument` |
+| `EffectiveSnr.GoldenData` | every `effective` entry of `tests/golden/adaptation.json` within `1e-9` dB |
+
+## `test_policy.cpp` (Thresholds, ThresholdPolicy, FixedPolicy)
+
+| Test | What it checks |
+|---|---|
+| `Thresholds.Values` | PER 0.10 and 1040 bits gives 11.4009, 18.2174 and 24.2930 dB within `1e-4` dB; a margin of 3 adds exactly 3 |
+| `Thresholds.InvalidArgumentsThrow` | target PER outside (0, 1) or NaN, packet bits below 1, and a non-finite margin throw `std::invalid_argument` |
+| `ThresholdPolicy.Example` | the nine-frame table of the specification: every decision exact |
+| `ThresholdPolicy.ValueOnTheLimitCounts` | thresholds 14, 21, 27 with hysteresis 1: 22.0 moves up to 16-QAM and 21.0 stays there |
+| `ThresholdPolicy.DirectStepTo64Qam` | QPSK moves directly to 64-QAM although 16-QAM is below its condition |
+| `ThresholdPolicy.EachModulationUsesItsOwnValue` | only the requested modulation's own value is compared with its threshold |
+| `ThresholdPolicy.ResetStartsWithQpsk` | after 64-QAM and `reset()`, a value between the 16-QAM threshold and threshold plus hysteresis gives QPSK |
+| `ThresholdPolicy.InvalidArgumentsThrow` | non-finite or non-increasing thresholds and negative or non-finite hysteresis throw `std::invalid_argument` |
+| `ThresholdPolicy.GoldenData` | every `policy` entry of `tests/golden/adaptation.json`: every decision exact |
+| `FixedPolicy.AlwaysTheSame` | every input, also after `reset()`, returns the configured modulation |
 
 ## `test_perfect_csi.cpp` (PerfectCsi)
 
@@ -347,6 +390,14 @@ New tests must be added to this list.
 | `FadingLink.SameChannelForBothReceivers` | same seed, perfect CSI and LS at 10 and 20 dB: LS has more bit errors |
 | `FadingLink.GoldenData` | the six `run_fading_*.json` configurations against `tests/golden/run_fading.json`: counters exact and decimal values within `1e-9` |
 
+## `test_adaptive_link.cpp` (AdaptiveLink)
+
+| Test | What it checks |
+|---|---|
+| `AdaptiveLink.GoldenData` | the eight `run_adaptive_*.json` configurations against `tests/golden/run_adaptive.json`: counters exact and decimal values within `1e-9` |
+| `AdaptiveLink.AwgnUsesTheRightModulation` | AWGN, perfect CSI, margin 3, hysteresis 1, delay 1, 20 frames: 21 dB all QPSK; 23 dB one QPSK frame then 19 16-QAM frames; 29 dB one QPSK frame then 19 64-QAM frames |
+| `AdaptiveLink.SameSeedSameResult` | two adaptive EPA runs with the same seed give equal counters, switches and modulation usage |
+
 ## `test_monte_carlo_runner.cpp` (MonteCarloRunner)
 
 | Test | What it checks |
@@ -354,7 +405,7 @@ New tests must be added to this list.
 | `MonteCarloRunner.GoldenData` | the four configurations of `tests/golden/run_results.json` (`tests/golden/run/<name>.json`): every counter and usage value exact, `snr_db`, `ber`, `per`, `goodput_bps`, `spectral_efficiency` and the two Wilson bounds against the golden file |
 | `MonteCarloRunner.OrderDoesNotMatter` | running the points of `run_demo_qpsk.json` in reverse index order gives the same `PointResult` as `run()` |
 | `MonteCarloRunner.CallsBackAfterEachPoint` | `run(onPoint)` invokes the callback once per point, in SNR order |
-| `MonteCarloRunner.RejectsMissingBlocks` | only `receiver.estimator=lmmse` and `link_adaptation.policy=threshold` are rejected; the estimator check comes first, and `configs/default.json` is rejected because of its threshold policy |
+| `MonteCarloRunner.RejectsMissingBlocks` | only `receiver.estimator=lmmse` is rejected with a message naming `receiver.estimator` and `lmmse`; `configs/default.json` and `configs/demo.json` with the threshold policy are accepted |
 | `MonteCarloRunner.IndexOutOfRangeThrows` | `runPoint(pointCount())` and a larger index throw `std::out_of_range` |
 | `MonteCarloRunner.NullConfigThrows` | a null `ConfigPtr` throws `std::invalid_argument` |
 
