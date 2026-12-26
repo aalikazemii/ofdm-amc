@@ -72,6 +72,9 @@ void printRow(const char* quality, double snrDb, const LinkMetrics& metrics,
 
 void runStudy(const SimConfig& cfg) {
     const std::vector<double> points = snrPoints(cfg);
+    std::printf(
+        "quality,snr_db,frames,packets,packet_errors,per,goodput_bps,"
+        "modulation_changes,outage\n");
     const double tFrameS = derive(cfg).tFrameS;
     const double qpskThresholdDb =
         switchingThresholdsDb(cfg.la.targetPer, 0.0, cfg.packet.packetBits())[0];
