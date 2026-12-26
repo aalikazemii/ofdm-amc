@@ -2,6 +2,7 @@
 // Spec: section 6, activity 2.7; [MC-1], [LA-5].
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -11,11 +12,11 @@
 #include <utility>
 #include <vector>
 
-#include "../src/sim/phase2_placeholders.hpp"
 #include "../src/sim/stage_factory.hpp"
 #include "ofdm/core/config.hpp"
 #include "ofdm/core/conventions.hpp"
 #include "ofdm/core/types.hpp"
+#include "ofdm/link/effective_snr_estimator.hpp"
 #include "ofdm/link/feedback_channel.hpp"
 #include "ofdm/link/icqi_estimator.hpp"
 #include "ofdm/link/ilink_adaptation_policy.hpp"
@@ -25,6 +26,7 @@
 #include "ofdm/rx/ichannel_estimator.hpp"
 #include "ofdm/rx/iequalizer.hpp"
 #include "ofdm/rx/inoise_estimator.hpp"
+#include "ofdm/rx/perfect_csi_estimator.hpp"
 #include "ofdm/sim/link_simulator.hpp"
 #include "ofdm/sim/metrics.hpp"
 
@@ -193,15 +195,217 @@ TEST(RunPoint, FixedModulationAllowsDelayZero) {
     EXPECT_EQ(result.metrics.switches, 0);
 }
 
-TEST(RunPoint, GenieDelayThrows) {
+class AlternatingGainChannel final : public IChannel {
+public:
+    explicit AlternatingGainChannel(std::size_t sampleCount) : sampleCount_(sampleCount) {}
+
+    void advanceFrame(Rng& rng) override {
+        (void)rng;
+        ++frame_;
+    }
+
+    void apply(std::span<const cf64> x, std::span<cf64> y) const override {
+        EXPECT_EQ(x.size(), sampleCount_);
+        EXPECT_EQ(y.size(), sampleCount_);
+        if (x.size() != sampleCount_ || y.size() != sampleCount_) return;
+        const double g = gain();
+        for (std::size_t i = 0; i < x.size(); ++i) {
+            y[i] = cf64{x[i].real() * g, x[i].imag() * g};
+        }
+    }
+
+    void frequencyResponse(std::span<cf64> H) const override {
+        std::fill(H.begin(), H.end(), cf64{gain(), 0.0});
+    }
+
+    int maxDelay() const noexcept override { return 0; }
+
+private:
+    double gain() const { return (frame_ % 2 == 1) ? 1.0 : 0.3; }
+
+    std::size_t sampleCount_;
+    std::size_t frame_ = 0;
+};
+
+PointResult runAlternatingGain(int delay) {
+    SimConfig cfg = baseConfig();
+    cfg.la.policy = "threshold";
+    cfg.la.marginDb = 3.0;
+    cfg.la.feedbackDelayFrames = delay;
+    cfg.sweep.minFrames = 10;
+    cfg.sweep.maxFrames = 10;
+    cfg.sweep.minPacketErrors = 1;
+    const ConfigPtr ptr = sharedConfig(cfg);
+    const FrameLayout layout(cfg.ofdm);
+    Stages stages = makeStages(*ptr, 25.0);
+    auto testChannel = std::make_unique<AlternatingGainChannel>(
+        static_cast<std::size_t>(layout.samplesPerFrame()));
+    AlternatingGainChannel& channelRef = *testChannel;
+    stages.channel = std::move(testChannel);
+    stages.estimator = std::make_unique<PerfectCsiEstimator>(channelRef, layout);
+    LinkSimulator simulator(ptr, std::move(stages));
+    return simulator.runPoint(25.0, 0);
+}
+
+TEST(RunPoint, GenieUsesTheChannelOfTheSameFrame) {
+    const PointResult sameFrame = runAlternatingGain(0);
+    EXPECT_EQ(sameFrame.metrics.frames, 10);
+    EXPECT_EQ(sameFrame.usage[0], 5);
+    EXPECT_EQ(sameFrame.usage[1], 5);
+    EXPECT_EQ(sameFrame.usage[2], 0);
+    EXPECT_EQ(sameFrame.metrics.switches, 9);
+    EXPECT_EQ(sameFrame.metrics.bitErrors, 0);
+
+    const PointResult delayed = runAlternatingGain(1);
+    EXPECT_EQ(delayed.metrics.frames, 10);
+    EXPECT_EQ(delayed.usage[0], 5);
+    EXPECT_EQ(delayed.usage[1], 5);
+    EXPECT_EQ(delayed.usage[2], 0);
+    EXPECT_EQ(delayed.metrics.switches, 10);
+    EXPECT_GT(delayed.metrics.bitErrors, 100);
+}
+
+class OrderModulator final : public IModulator {
+public:
+    OrderModulator(std::unique_ptr<IModulator> inner, std::vector<char>* events)
+        : inner_(std::move(inner)), events_(events) {}
+
+    Modulation modulation() const noexcept override { return inner_->modulation(); }
+
+    void map(std::span<const std::uint8_t> bits, std::span<cf64> syms) const override {
+        events_->push_back('M');
+        inner_->map(bits, syms);
+    }
+
+    void demapHard(std::span<const cf64> syms, std::span<std::uint8_t> bits) const override {
+        inner_->demapHard(syms, bits);
+    }
+
+private:
+    std::unique_ptr<IModulator> inner_;
+    std::vector<char>* events_;
+};
+
+class OrderPolicy final : public ILinkAdaptationPolicy {
+public:
+    explicit OrderPolicy(std::vector<char>* events) : events_(events) {}
+
+    void reset() override {
+        calls_ = 0;
+        sizes_.clear();
+    }
+
+    Modulation select(std::span<const double> postSnr) override {
+        events_->push_back('S');
+        ++calls_;
+        sizes_.push_back(postSnr.size());
+        return Modulation::QPSK;
+    }
+
+    std::size_t calls() const noexcept { return calls_; }
+    const std::vector<std::size_t>& sizes() const noexcept { return sizes_; }
+
+private:
+    std::vector<char>* events_;
+    std::size_t calls_ = 0;
+    std::vector<std::size_t> sizes_;
+};
+
+TEST(RunPoint, GenieSelectsOncePerFrame) {
     SimConfig cfg = baseConfig();
     cfg.la.policy = "threshold";
     cfg.la.feedbackDelayFrames = 0;
-    cfg.sweep.maxFrames = 5;
+    cfg.sweep.minFrames = 3;
+    cfg.sweep.maxFrames = 3;
+    cfg.sweep.minPacketErrors = 1;
+    const ConfigPtr ptr = sharedConfig(cfg);
+    Stages stages = makeStages(*ptr, 10.0);
+
+    std::vector<char> events;
+    auto orderPolicy = std::make_unique<OrderPolicy>(&events);
+    OrderPolicy& policyRef = *orderPolicy;
+    stages.policy = std::move(orderPolicy);
+    for (int i = 0; i < kNumModulations; ++i) {
+        stages.modulators[static_cast<std::size_t>(i)] =
+            std::make_unique<OrderModulator>(std::move(stages.modulators[static_cast<std::size_t>(i)]),
+                                             &events);
+    }
+
+    LinkSimulator simulator(ptr, std::move(stages));
+    const PointResult result = simulator.runPoint(10.0, 0);
+    EXPECT_EQ(result.metrics.frames, 3);
+    EXPECT_EQ(policyRef.calls(), 3u);
+    ASSERT_EQ(policyRef.sizes().size(), 3u);
+    for (const std::size_t size : policyRef.sizes()) {
+        EXPECT_EQ(size, 175u);
+    }
+    ASSERT_EQ(events.size(), 6u);
+    for (std::size_t frame = 0; frame < 3; ++frame) {
+        EXPECT_EQ(events[2 * frame], 'S') << "frame " << frame;
+        EXPECT_EQ(events[2 * frame + 1], 'M') << "frame " << frame;
+    }
+}
+
+TEST(RunPoint, FirstFramesUseQpskWithDelayTen) {
+    SimConfig cfg = baseConfig();
+    cfg.la.policy = "threshold";
+    cfg.la.feedbackDelayFrames = 10;
+    cfg.sweep.maxFrames = 15;
+    cfg.sweep.minFrames = 1;
+    cfg.sweep.minPacketErrors = 1;
+    const PointResult result = runClean(sharedConfig(cfg), 300.0, 0);
+    EXPECT_EQ(result.metrics.frames, 15);
+    EXPECT_EQ(result.usage[0], 10);
+    EXPECT_EQ(result.usage[1], 0);
+    EXPECT_EQ(result.usage[2], 5);
+}
+
+class TransmissionRecorder final : public IModulator {
+public:
+    TransmissionRecorder(std::unique_ptr<IModulator> inner, std::vector<Modulation>* sent)
+        : inner_(std::move(inner)), sent_(sent) {}
+
+    Modulation modulation() const noexcept override { return inner_->modulation(); }
+
+    void map(std::span<const std::uint8_t> bits, std::span<cf64> syms) const override {
+        sent_->push_back(modulation());
+        inner_->map(bits, syms);
+    }
+
+    void demapHard(std::span<const cf64> syms, std::span<std::uint8_t> bits) const override {
+        inner_->demapHard(syms, bits);
+    }
+
+private:
+    std::unique_ptr<IModulator> inner_;
+    std::vector<Modulation>* sent_;
+};
+
+TEST(RunPoint, NewPointStartsWithQpsk) {
+    SimConfig cfg = baseConfig();
+    cfg.la.policy = "threshold";
+    cfg.la.feedbackDelayFrames = 1;
+    cfg.sweep.minFrames = 3;
+    cfg.sweep.maxFrames = 3;
+    cfg.sweep.minPacketErrors = 1;
     const ConfigPtr ptr = sharedConfig(cfg);
     Stages stages = makeStages(*ptr, 300.0);
+
+    std::vector<Modulation> sent;
+    for (int i = 0; i < kNumModulations; ++i) {
+        stages.modulators[static_cast<std::size_t>(i)] = std::make_unique<TransmissionRecorder>(
+            std::move(stages.modulators[static_cast<std::size_t>(i)]), &sent);
+    }
     LinkSimulator simulator(ptr, std::move(stages));
-    EXPECT_THROW(static_cast<void>(simulator.runPoint(300.0, 0)), std::logic_error);
+    const PointResult first = simulator.runPoint(300.0, 0);
+    EXPECT_EQ(first.metrics.frames, 3);
+    ASSERT_EQ(sent.size(), 3u);
+    EXPECT_EQ(sent[0], Modulation::QPSK);
+
+    const PointResult second = simulator.runPoint(300.0, 0);
+    EXPECT_EQ(second.metrics.frames, 3);
+    ASSERT_EQ(sent.size(), 6u);
+    EXPECT_EQ(sent[3], Modulation::QPSK);
 }
 
 class CheckingModulator final : public IModulator {
@@ -429,7 +633,7 @@ TEST(RunPoint, ReceiverBlocksGetTheRightData) {
     stages.estimator = std::make_unique<CheckingEstimator>(gridCount, estimateCount);
     stages.noiseEstimator = std::make_unique<CheckingNoiseEstimator>(gridCount, 0.75);
     stages.equalizer = std::make_unique<CheckingEqualizer>(layout, 0.75);
-    stages.cqi = std::make_unique<phase2::ThrowingCqiEstimator>();
+    stages.cqi = std::make_unique<EffectiveSnrEstimator>();
     stages.policy = std::make_unique<CheckingPolicy>(dataCount);
 
     const ConfigPtr ptr = sharedConfig(cfg);
@@ -437,18 +641,6 @@ TEST(RunPoint, ReceiverBlocksGetTheRightData) {
     const PointResult result = simulator.runPoint(0.0, 0);
     EXPECT_EQ(result.metrics.frames, 1);
     EXPECT_EQ(result.usage[0], 1);
-}
-
-TEST(RunPoint, Placeholders) {
-    constexpr std::size_t kCount = 8;
-    std::vector<double> postSnr(kCount, 0.0);
-
-    phase2::ThrowingCqiEstimator cqi;
-    EXPECT_THROW(static_cast<void>(cqi.effectiveSnrDb(postSnr, Modulation::QPSK)), std::logic_error);
-
-    phase2::FixedModulationPolicy policy(Modulation::QAM16);
-    policy.reset();
-    EXPECT_EQ(policy.select(postSnr), Modulation::QAM16);
 }
 
 }  // namespace

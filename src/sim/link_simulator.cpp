@@ -48,28 +48,28 @@ LinkSimulator::LinkSimulator(ConfigPtr cfg, Stages stages)
 PointResult LinkSimulator::runPoint(double snrDb, std::uint64_t pointIndex) {
     const SimConfig& cfg = *cfg_;
     const bool fixedPolicy = cfg.la.policy == "fixed";
-    if (!fixedPolicy && cfg.la.feedbackDelayFrames == 0) {
-        throw std::logic_error(
-            "LinkSimulator::runPoint: feedback_delay_frames = 0 requires the fixed policy");
-    }
+    const bool genie = !fixedPolicy && cfg.la.feedbackDelayFrames == 0;
 
     const double sigma2 = conv::noiseVarianceFromSnrDb(snrDb);
     const FrameLayout layout(cfg.ofdm);
     Workspace ws(layout);
     const BitSource source(cfg.packet);
     const auto dataCount = static_cast<std::size_t>(layout.dataRePerFrame());
+    const auto& dataPositions = layout.dataPositions();
+    const auto& activeBins = layout.activeBins();
     CVec yData(dataCount, cf64{0.0, 0.0});
     CVec hData(dataCount, cf64{0.0, 0.0});
+    CVec channelResponse(static_cast<std::size_t>(layout.nFft()), cf64{0.0, 0.0});
+    std::vector<double> geniePostSnr(dataPositions.size(), 0.0);
     Rng rng(cfg.seed, pointIndex);
 
     stages_.policy->reset();
     std::unique_ptr<FeedbackChannel> feedback;
-    if (!fixedPolicy) {
+    if (!fixedPolicy && !genie) {
         feedback = std::make_unique<FeedbackChannel>(cfg.la.feedbackDelayFrames - 1);
     }
 
     Modulation currentModulation = fixedPolicy ? cfg.la.fixedModulation : Modulation::QPSK;
-    const auto& dataPositions = layout.dataPositions();
     const auto nActive = static_cast<std::size_t>(layout.nActive());
     const auto nSymbols = static_cast<std::size_t>(layout.nSymbols());
 
@@ -78,6 +78,23 @@ PointResult LinkSimulator::runPoint(double snrDb, std::uint64_t pointIndex) {
     while (result.metrics.frames < cfg.sweep.maxFrames) {
         // 1. Channel evolves once per frame.
         stages_.channel->advanceFrame(rng);
+
+        // With zero delay the genie selects the modulation of this frame from the true channel.
+        if (genie) {
+            stages_.channel->frequencyResponse(channelResponse);
+            for (std::size_t i = 0; i < dataPositions.size(); ++i) {
+                const auto position = static_cast<std::size_t>(dataPositions[i]);
+                const std::size_t bin = static_cast<std::size_t>(activeBins[position]);
+                const cf64 h = channelResponse[bin];
+                geniePostSnr[i] =
+                    (h.real() * h.real() + h.imag() * h.imag()) / sigma2;
+            }
+            const Modulation selected = stages_.policy->select(geniePostSnr);
+            if (result.metrics.frames > 0 && selected != currentModulation) {
+                ++result.metrics.switches;
+            }
+            currentModulation = selected;
+        }
 
         // 2. Draw the frame bits for the current modulation and attach CRCs.
         const auto bitsPerSym = static_cast<std::size_t>(bitsPerSymbol(currentModulation));
@@ -124,11 +141,13 @@ PointResult LinkSimulator::runPoint(double snrDb, std::uint64_t pointIndex) {
         result.usage[static_cast<std::size_t>(modulationIndex(currentModulation))] += 1;
 
         // 9. Select the next modulation; fixed policy ignores feedback and stays fixed.
-        const Modulation decision = stages_.policy->select(ws.postSnr());
-        const Modulation nextModulation =
-            fixedPolicy ? currentModulation : feedback->pushAndPop(decision);
-        if (nextModulation != currentModulation) ++result.metrics.switches;
-        currentModulation = nextModulation;
+        if (!genie) {
+            const Modulation decision = stages_.policy->select(ws.postSnr());
+            const Modulation nextModulation =
+                fixedPolicy ? currentModulation : feedback->pushAndPop(decision);
+            if (nextModulation != currentModulation) ++result.metrics.switches;
+            currentModulation = nextModulation;
+        }
 
         // 10. Stop once both minima are reached; max_frames is enforced by the loop condition.
         if (result.metrics.frames >= cfg.sweep.minFrames &&
