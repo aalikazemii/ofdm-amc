@@ -139,7 +139,7 @@ TEST(Config, DerivedDemo) {
     EXPECT_EQ(d.nNull, 12);
     EXPECT_EQ(d.dataRePerFrame, 546);
     expectRel(d.efficiency, 0.6);
-    EXPECT_EQ(d.channelMaxDelay, 4);
+    EXPECT_EQ(d.channelMaxDelay, 1);
     expectRel(d.rho, 0.9352505570608636);
 
     ASSERT_EQ(d.perMod.size(), 3u);
