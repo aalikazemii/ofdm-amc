@@ -22,7 +22,7 @@ A link-level simulator in C++20. It sends packets through an OFDM link, counts t
 | 4 | Full simulations, profiling, optimisation | in progress |
 | 5 | Final report and demonstration | planned |
 
-The simulator can now simulate fading with a fixed modulation or adaptive modulation, using perfect CSI or LS channel estimation, and ZF or MMSE equalisation. `configs/default.json` and `configs/demo.json` can be simulated.
+The simulator simulates fading with a fixed modulation or adaptive modulation, using perfect CSI or LS channel estimation, and ZF or MMSE equalisation. `configs/default.json` and `configs/demo.json` can be simulated.
 
 ## Quick start
 
@@ -50,21 +50,10 @@ scripts/check_all.sh              # build and test with GCC, Clang and the memor
 scripts/run_all.sh                # all simulations; compares the results with data/campaign/
 scripts/run_all.sh --quick        # the same procedure with very few frames (about 1 minute)
 scripts/phase4/crosscheck.sh      # comparison with an independent NumPy simulation
-scripts/phase4/dp5_gate.sh        # all checks of decision point DP5 (needs a clean Git working tree)
 scripts/phase4/profile.sh before  # where the time goes (needs Valgrind and a quiet computer)
-scripts/phase2/run_awgn.sh        # simulate the three AWGN curves and compare them with theory
-scripts/phase2/dp2_gate.sh        # all checks of Phase 2 (needs a clean Git working tree)
-scripts/phase3/compare_3_1.sh     # perfect CSI estimates against Python
-scripts/phase3/compare_3_2.sh     # LS estimates and error statistics against Python
-scripts/phase3/compare_3_3.sh     # noise variance, equalisers and fading runs against Python
-scripts/phase3/compare_3_5.sh     # error rate, thresholds, effective SNR and adaptive runs against Python
-scripts/phase3/run_calibration.sh # choose the margin of the adaptive modulation
-scripts/phase3/check_awgn_unchanged.sh  # Phase 2 AWGN results stay byte-identical
-scripts/phase3/run_dp3.sh         # Phase 3 validation simulations (about 4 million frames)
-scripts/phase3/dp3_gate.sh        # all checks of decision point DP3 (needs a clean Git working tree)
-scripts/phase3/run_dp4.sh         # comparison of adaptive and fixed modulation (about 7.5 million frames)
-scripts/phase3/dp4_gate.sh        # all checks of decision point DP4 (needs a clean Git working tree)
 ```
+
+All scripts are described in [scripts/README.md](scripts/README.md).
 
 Most checks need only Python itself. The figures need Matplotlib, and the independent simulation needs NumPy and SciPy:
 
@@ -84,7 +73,7 @@ python3 -m venv .venv
 | `python/crosscheck/` | independent simulation in NumPy, used to check the results of the C++ program |
 | `data/campaign/` | results of all simulations, with check sums |
 | `data/benchmark/` | speed measurements |
-| `scripts/` | build, comparison and validation scripts |
+| `scripts/` | build, comparison and validation scripts, described in [scripts/README.md](scripts/README.md) |
 | `docs/` | documentation |
 
 ## Documentation
