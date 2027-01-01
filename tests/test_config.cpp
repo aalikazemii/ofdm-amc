@@ -90,6 +90,22 @@ TEST(Config, Phase3ConfigsValid) {
     }
 }
 
+TEST(Config, Phase4ConfigsValid) {
+    const std::filesystem::path dir = sourcePath("configs/phase4");
+    std::vector<std::string> names;
+    for (const auto& entry : std::filesystem::directory_iterator(dir)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".json") {
+            names.push_back(entry.path().stem().string());
+        }
+    }
+    std::sort(names.begin(), names.end());
+    ASSERT_EQ(names.size(), 6u) << "configs/phase4/*.json";
+    for (const std::string& name : names) {
+        const ConfigPtr cfg = loadConfig(dir / (name + ".json"));
+        EXPECT_EQ(cfg->profile, name) << name;
+    }
+}
+
 TEST(Config, Immutability) {
     static_assert(std::is_same_v<decltype(loadConfig(std::filesystem::path{})), std::shared_ptr<const SimConfig>>);
     SUCCEED();

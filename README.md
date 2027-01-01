@@ -74,7 +74,7 @@ python3 -m venv .venv
 |---|---|
 | `include/ofdm/`, `src/` | the library `ofdm_core` and the program `ofdm_sim` |
 | `configs/` | simulation settings |
-| `tests/` | 271 automated tests, listed in [tests/README.md](tests/README.md) |
+| `tests/` | 272 automated tests, listed in [tests/README.md](tests/README.md) |
 | `python/ofdmlab/` | independent Python version of each block, used for comparison |
 | `scripts/` | build, comparison and validation scripts |
 | `docs/` | documentation |
