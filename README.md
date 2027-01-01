@@ -51,6 +51,7 @@ scripts/run_all.sh                # all simulations; compares the results with d
 scripts/run_all.sh --quick        # the same procedure with very few frames (about 1 minute)
 scripts/phase4/crosscheck.sh      # comparison with an independent NumPy simulation
 scripts/phase4/dp5_gate.sh        # all checks of decision point DP5 (needs a clean Git working tree)
+scripts/phase4/profile.sh before  # where the time goes (needs Valgrind and a quiet computer)
 scripts/phase2/run_awgn.sh        # simulate the three AWGN curves and compare them with theory
 scripts/phase2/dp2_gate.sh        # all checks of Phase 2 (needs a clean Git working tree)
 scripts/phase3/compare_3_1.sh     # perfect CSI estimates against Python
@@ -82,6 +83,7 @@ python3 -m venv .venv
 | `python/ofdmlab/` | independent Python version of each block, used for comparison |
 | `python/crosscheck/` | independent simulation in NumPy, used to check the results of the C++ program |
 | `data/campaign/` | results of all simulations, with check sums |
+| `data/benchmark/` | speed measurements |
 | `scripts/` | build, comparison and validation scripts |
 | `docs/` | documentation |
 

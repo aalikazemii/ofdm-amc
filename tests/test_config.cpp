@@ -99,7 +99,7 @@ TEST(Config, Phase4ConfigsValid) {
         }
     }
     std::sort(names.begin(), names.end());
-    ASSERT_EQ(names.size(), 6u) << "configs/phase4/*.json";
+    ASSERT_EQ(names.size(), 10u) << "configs/phase4/*.json";
     for (const std::string& name : names) {
         const ConfigPtr cfg = loadConfig(dir / (name + ".json"));
         EXPECT_EQ(cfg->profile, name) << name;
