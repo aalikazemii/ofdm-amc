@@ -19,7 +19,7 @@ A link-level simulator in C++20. It sends packets through an OFDM link, counts t
 | 1 | Planning, architecture, FFT, configuration, frame layout | done, [docs/phase1.md](docs/phase1.md) |
 | 2 | Packets, QPSK/16-QAM/64-QAM, OFDM, AWGN and fading channel, main loop | done, [docs/phase2.md](docs/phase2.md) |
 | 3 | Channel estimation, ZF and MMSE equalisers, adaptive modulation | done, [docs/phase3.md](docs/phase3.md) |
-| 4 | Full simulations, profiling, optimisation | planned |
+| 4 | Full simulations, profiling, optimisation | in progress |
 | 5 | Final report and demonstration | planned |
 
 The simulator can now simulate fading with a fixed modulation or adaptive modulation, using perfect CSI or LS channel estimation, and ZF or MMSE equalisation. `configs/default.json` and `configs/demo.json` can be simulated.
@@ -47,6 +47,10 @@ The results are written to the folder given by `output.dir` in the configuration
 
 ```sh
 scripts/check_all.sh              # build and test with GCC, Clang and the memory checks
+scripts/run_all.sh                # all simulations; compares the results with data/campaign/
+scripts/run_all.sh --quick        # the same procedure with very few frames (about 1 minute)
+scripts/phase4/crosscheck.sh      # comparison with an independent NumPy simulation
+scripts/phase4/dp5_gate.sh        # all checks of decision point DP5 (needs a clean Git working tree)
 scripts/phase2/run_awgn.sh        # simulate the three AWGN curves and compare them with theory
 scripts/phase2/dp2_gate.sh        # all checks of Phase 2 (needs a clean Git working tree)
 scripts/phase3/compare_3_1.sh     # perfect CSI estimates against Python
@@ -61,7 +65,7 @@ scripts/phase3/run_dp4.sh         # comparison of adaptive and fixed modulation 
 scripts/phase3/dp4_gate.sh        # all checks of decision point DP4 (needs a clean Git working tree)
 ```
 
-The checks need only Python itself. The figure is optional and needs Matplotlib:
+Most checks need only Python itself. The figures need Matplotlib, and the independent simulation needs NumPy and SciPy:
 
 ```sh
 python3 -m venv .venv
@@ -76,6 +80,8 @@ python3 -m venv .venv
 | `configs/` | simulation settings |
 | `tests/` | 272 automated tests, listed in [tests/README.md](tests/README.md) |
 | `python/ofdmlab/` | independent Python version of each block, used for comparison |
+| `python/crosscheck/` | independent simulation in NumPy, used to check the results of the C++ program |
+| `data/campaign/` | results of all simulations, with check sums |
 | `scripts/` | build, comparison and validation scripts |
 | `docs/` | documentation |
 
