@@ -1,3 +1,5 @@
-# Only for figures. All comparisons and checks need the Python standard library only.
+# Figures (matplotlib) and the independent simulation in python/crosscheck/ (numpy, scipy).
+# All other comparisons and checks need the Python standard library only.
 numpy==2.5.3
+scipy==1.18.1
 matplotlib==3.11.2

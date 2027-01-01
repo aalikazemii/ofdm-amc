@@ -46,7 +46,7 @@ Change Log below and an entry in the next weekly report.
   N_CP >= 19, and its eta and peak goodput are reported separately.
 - Inter-frame correlation rho = J0(2 pi f_D T_frame): 0.99975 (5 Hz), 0.95232 (70 Hz),
   0.29171 (300 Hz).
-- Demo profile uses an exponential PDP (5 taps, decay 1.5 samples).
+- Demo profile uses an exponential PDP (2 taps, decay 0.5 samples).
 
 ## Link adaptation defaults (fixed at DP1)
 - target_per = 0.10 on 1040-bit packets; margin_db = 3.0; hysteresis_db = 1.0;
@@ -101,3 +101,8 @@ A-13 Uncoded packets on EVA reach PER <= 10 % only at very high SNR (about 34 dB
 | 2026-12-26 | Link adaptation | Calibrated `margin_db` in `configs/default.json` set to 3.0 dB: largest PER 8.84 % at 25 dB for 3 dB, against 12.69 % for the next smaller margin of 2 dB; the default in the header stays 2.0 because headers are frozen | Activity 3.5 calibration, smallest margin with PER <= 9.5 % at every point | Only the default configuration's margin changes; no rule or equation changed |
 | 2026-12-26 | Link adaptation | Test ranges of AC-8 fixed as proposed in D1 and D3: PER <= 10 % on EPA, 70 Hz, at mean SNR 25 to 36 dB; 30 % fewer modulation changes on EPA, 10 Hz, at 20, 25 and 30 dB. Results outside these ranges are reported without a limit | Below about 24 dB even fixed QPSK loses more than 10 % of the packets; at 70 Hz most modulation changes follow real changes of the channel. The roadmap gave no SNR range | Acceptance criteria of DP4; decision of the project owner, reported to the supervisor with weekly report 2 |
 | 2026-12-26 | Link adaptation | DP4 passed; thresholds, margin 3 dB, hysteresis 1 dB and the effective SNR as quality measure frozen | Decision point DP4, Algorithm Lock | Phase 4 starts from these fixed values |
+| 2027-01-01 | Validation | Limits for the independent NumPy simulation (AC-9). z is the difference divided by its standard deviation. AWGN, 41 points: at most 6 points outside the 95 % interval, all \|z\| <= 4, chi-square <= 74.7. Fading: all \|z\| <= 3.5 | The old text asked for every point to be inside the 95 % interval. With 41 points, a correct program reaches this in only 12 % of the cases | Acceptance criterion AC-9; decision of the project owner |
+| 2027-01-01 | Validation | AWGN points are simulated again in C++ with a fixed number of frames and new seeds. For fading, the result files of DP3 and DP4 are used | The AWGN runs of Phase 2 stop after 300 packet errors, so the number of frames depends on the result; fixed numbers make the comparison simpler | Six new files in `configs/phase4/` |
+| 2027-01-01 | Results | The final CSV files are stored in `data/campaign/` with check sums. Logs, PDF files and run files are not stored | The results can be checked without repeating all simulations | About 0.1 MB in the repository |
+| 2027-01-01 | Demo configuration | EXP channel with 2 taps and a decay of 0.5 samples instead of 5 and 1.5; margin 3 dB instead of 2 dB | The interpolation error of the long channel limited the demo to a PER above 50 % | Only configs/demo.json; no result of Phases 2 and 3 uses this file |
+| 2027-01-01 | Specification | Rev. 1.4: special cases of the equaliser; state and feedback delay of the adaptive modulation; ZF and perfect CSI in build step B11; margin 3 dB; test ranges of AC-8; limits of AC-9; demo configuration | The document now agrees with the program and with the decisions in this table | Documentation only; no interface or equation of the program changed |

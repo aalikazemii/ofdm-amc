@@ -292,7 +292,7 @@ From DP4 on, the thresholds, the margin of 3 dB, the hysteresis of 1 dB and the 
 ## 10. Limits and next phase
 
 - The target is met on EPA from about 24 dB, not on EVA. Channel coding or several antennas would be necessary; both are outside this project.
-- The interpolation error is not part of the quality measure (section 7.7). The small configuration `configs/demo.json` has the same effect at high SNR.
+- The interpolation error is not part of the quality measure (section 7.7). The small configuration `configs/demo.json` has the same effect at high SNR. Phase 4 changed the channel of this configuration for this reason.
 - The test coverage has not been measured.
 
 Phase 4 runs the full set of simulations, measures where the time is spent, and makes at least one justified optimisation. The calculation of the bit error rates is the first candidate.

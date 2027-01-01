@@ -11,3 +11,7 @@ Tarball URLs are listed in `cmake/Dependencies.cmake` and every download is veri
 SHA256 hash above.
 
 FFTW (GPL-2.0-or-later) is **not** used by this project.
+
+Python packages, only for figures and validation, not part of the C++ program and not distributed with it:
+NumPy (BSD-3-Clause), SciPy (BSD-3-Clause) and Matplotlib (Matplotlib licence, based on the PSF licence).
+The versions are fixed in `python/requirements.txt`.
