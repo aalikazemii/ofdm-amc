@@ -15,6 +15,7 @@ python3 scripts/validate_tests.py           # every test is registered and liste
 | `tests/data/` | wrong configurations and expected command-line output |
 | `tests/tools/phase2/` | small programs that write intermediate values for the comparison with Python |
 | `tests/tools/phase3/` | small programs that write intermediate values for the comparison with Python |
+| `tests/tools/phase4/` | program that measures the time of each part of the simulation |
 
 New tests must be added to this list.
 
