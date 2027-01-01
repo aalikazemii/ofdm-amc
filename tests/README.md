@@ -44,7 +44,7 @@ New tests must be added to this list.
 |---|---|
 | `Config.ShippedConfigsValid` | both `configs/default.json` and `demo.json` load without throwing |
 | `Config.Phase3ConfigsValid` | every `configs/phase3/*.json` (17 files) loads without throwing and its `profile` equals the file name without `.json` |
-| `Config.Phase4ConfigsValid` | every `configs/phase4/*.json` (6 files) loads without throwing and its `profile` equals the file name without `.json` |
+| `Config.Phase4ConfigsValid` | every `configs/phase4/*.json` (10 files) loads without throwing and its `profile` equals the file name without `.json` |
 | `Config.Immutability` | `decltype(loadConfig(...))` is exactly `std::shared_ptr<const SimConfig>` at compile time |
 | `Config.RoundTrip` | JSON→config→JSON equals the first JSON for default and demo (key-by-key, including numeric types) |
 | `Config.DerivedDefault` | all default timing/counts/efficiency/rho/maxDelay and `PerMod` values |
